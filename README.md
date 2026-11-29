@@ -45,6 +45,23 @@ timesheets = clockster.timesheets.list(date_from="2026-08-01", date_to="2026-08-
 A method answers the parsed body, so rows are `response["data"]`. Nothing is validated on the way
 in: the answer is the JSON as it arrived, and a field we add tomorrow reaches your code today.
 
+## Regions
+
+Clockster runs in two regions, each with its own web application and API host:
+
+| Region | Web application | API host |
+|---|---|---|
+| Global | `app.clockster.com` | `https://api.clockster.com`, the default |
+| UZ | `uz.clockster.com` | `https://api.uz.clockster.com` |
+
+A company lives in one region and works in that region's web application. A token works only in its
+company's region; sent to the other one, it answers 401 `unauthenticated` (`AuthenticationError`).
+For a company in UZ, set the host:
+
+```python
+clockster = Clockster(token=os.environ["CLOCKSTER_TOKEN"], base_url="https://api.uz.clockster.com")
+```
+
 ## Options
 
 ```python
