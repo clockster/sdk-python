@@ -113,6 +113,19 @@ def singular(name: str) -> str:
     return name[:-1]
 
 
+def without_null(schema: dict[str, Any]) -> dict[str, Any]:
+    """The schema with `null` out of its own type: a field says it may be null on its annotation,
+    so a nullable object is the same shape as one that is never null."""
+    declared = schema.get("type")
+
+    if not isinstance(declared, list) or "null" not in declared:
+        return schema
+
+    rest = [kind for kind in declared if kind != "null"]
+
+    return {**schema, "type": rest[0] if len(rest) == 1 else rest}
+
+
 class Models:
     """Every TypedDict the document implies, named once and in the order they were needed."""
 
@@ -215,7 +228,7 @@ class Models:
         whose return type reads as somebody else's. The shapes the whole surface shares are
         components in the document, and those keep the names it gives them.
         """
-        signature = (self.scope, json.dumps(schema, sort_keys=True))
+        signature = (self.scope, json.dumps(without_null(schema), sort_keys=True))
 
         if signature in self.shapes:
             return self.shapes[signature]
