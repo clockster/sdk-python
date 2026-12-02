@@ -510,6 +510,11 @@ class Documents(_Namespace):
         document one person refused reads `rejected` even while others are still pending.
         `completed_at` is set only for `signed`, and is when the last signer signed.
 
+        **`revoked_at` is when the document stopped counting**: withdrawn before everyone signed,
+        closed with the request it was issued for, replaced by a re-issued order, or annulled by
+        an agreement after it was signed. `signature` keeps describing the signing — a replaced or
+        annulled document can still read `signed` — so check `revoked_at` before relying on one.
+
         **Dates are three shapes in one payload.** `start_date`, `end_date` and
         `expiration_date` are plain `YYYY-MM-DD` — they are date columns and carry no time or
         zone. `created_at` is an instant with an offset.
@@ -531,7 +536,7 @@ class Documents(_Namespace):
         that writes the row directly keeps its old timestamp, and so does one the back office
         modifies. Signature progress is the common case of the second — a signature completed
         through the web app does not move `updated_at`. Re-read with overlap if you depend on
-        catching those.
+        catching those, or subscribe to the `document.*` webhooks instead.
 
         Documents the product files for its own machinery are never listed.
         """
@@ -703,6 +708,40 @@ class Payroll(_Namespace):
         super().__init__(transport)
         self.payslips = PayrollPayslips(transport)
         self.single_adjustments = PayrollSingleAdjustments(transport)
+
+
+class PermissionTemplates(_Namespace):
+    """`clockster.permission_templates`."""
+
+    def get(self, id: int) -> PermissionTemplatesGetResponse:
+        """Read one permission template
+
+        One template by id. Another company's id answers `404`.
+        """
+        return cast(
+            PermissionTemplatesGetResponse,
+            self._transport.request(
+                "GET",
+                f"/company/v3/permission-templates/{id}",
+            ),
+        )
+
+    def list(self, *, per_page: int | None = None, cursor: str | None = None, search: str | None = None, updated_since: str | None = None, include: list[str] | None = None, role: PermissionTemplatesRole | None = None) -> PermissionTemplatesListResponse:
+        """List permission templates
+
+        The company's permission templates, ordered by id. Each sets a role and what that role
+        may do; `is_default` marks the one a new employee gets. The abilities themselves are
+        not part of this API: pick a template by its title, and see what it allows in the web
+        application.
+        """
+        return cast(
+            PermissionTemplatesListResponse,
+            self._transport.request(
+                "GET",
+                "/company/v3/permission-templates",
+                query={"per_page": per_page, "cursor": cursor, "search": search, "updated_since": updated_since, "include": include, "role": role},
+            ),
+        )
 
 
 class Positions(_Namespace):
@@ -1190,7 +1229,8 @@ class Users(_Namespace):
 
         One employee by our id. Prefer it over `?ids=` when you expect exactly one: someone who
         is not yours answers `404`, where the listing answers `200` with an empty array, so a
-        status can be branched on without counting.
+        status can be branched on without counting. `permission_template` and the three
+        `managed_*` relations need `access:read`.
 
         Reachable for a dismissed person too.
         """
@@ -1207,7 +1247,9 @@ class Users(_Namespace):
         """List employees
 
         The roster as we hold it. Every scalar is always present; a relation appears only when
-        `include` names it.
+        `include` names it. `permission_template` and the three `managed_*` relations say what a
+        person may do, and need `access:read`. The same scope read from the other side, the
+        `managers` of a location, department or grouping, needs only `structure:read`.
 
         **`status` decides whether the people who left are in the answer** — `active` by
         default, `dismissed` for only them, `all` for both. A dismissed employee keeps their
@@ -1232,11 +1274,30 @@ class Users(_Namespace):
     def upsert(self, body: UsersUpsertBody) -> UsersUpsertResponse:
         """Create or update employees
 
-        The roster, written in batches of up to 100. `external_id` is optional here and behaves
-        as it does everywhere: an item carrying one updates the person it names, an item without
-        one always creates. `first_name`, `role` and `location_id` are the minimum.
+        The roster, written in batches of up to 100. An item names the person it updates by
+        `id`, the one this API issued, or by `external_id`, your own key; an item naming neither
+        always creates. `first_name` and `location_id` are the minimum on an item that may
+        create. Send `id` and `external_id` together to give your key to somebody added in the
+        web application. A dismissed person's `id` is refused: they come back in the application.
 
-        The field set is what an HR system holds about an employee.
+        The field set is what an HR system holds about an employee, and what they may do.
+
+        **Access needs its own scope.** `role`, `permission_template_id` and the three
+        `managed_*` lists set what a person may do, so an item changing them needs
+        `access:write` beside `users:write` (`full` covers both, except through the MCP server,
+        which never sets them): any template or managed list sent, a role other than the one
+        held, or a new admin. Sending the role a person already has needs nothing more, so a
+        roster resend keeps working on `users:write`. These fields carry `x-clockster-scope` in
+        this document.
+
+        Managed scope narrows only an admin whose permission template cannot see every location,
+        department or grouping: they then see the people of what they manage. No managed
+        groupings means no limit by grouping, while no managed locations or departments means
+        nobody to see through them. An admin moved to another location manages it from then on.
+
+        A demoted admin loses their managed scope. **A request still waiting on them to approve
+        skips their turn** and moves on to the next approver; it is cancelled, and its requester
+        told, only when they were the last approver left to decide.
 
         A person created here reaches the turnstiles of their location, and every location's
         devices are told once for the whole batch rather than once per person.
@@ -1385,6 +1446,7 @@ class _ClocksterApi(_Namespace):
         self.files = Files(transport)
         self.locations = Locations(transport)
         self.payroll = Payroll(transport)
+        self.permission_templates = PermissionTemplates(transport)
         self.positions = Positions(transport)
         self.schedules = Schedules(transport)
         self.tasks = Tasks(transport)
@@ -1910,6 +1972,11 @@ class AsyncDocuments(_AsyncNamespace):
         document one person refused reads `rejected` even while others are still pending.
         `completed_at` is set only for `signed`, and is when the last signer signed.
 
+        **`revoked_at` is when the document stopped counting**: withdrawn before everyone signed,
+        closed with the request it was issued for, replaced by a re-issued order, or annulled by
+        an agreement after it was signed. `signature` keeps describing the signing — a replaced or
+        annulled document can still read `signed` — so check `revoked_at` before relying on one.
+
         **Dates are three shapes in one payload.** `start_date`, `end_date` and
         `expiration_date` are plain `YYYY-MM-DD` — they are date columns and carry no time or
         zone. `created_at` is an instant with an offset.
@@ -1931,7 +1998,7 @@ class AsyncDocuments(_AsyncNamespace):
         that writes the row directly keeps its old timestamp, and so does one the back office
         modifies. Signature progress is the common case of the second — a signature completed
         through the web app does not move `updated_at`. Re-read with overlap if you depend on
-        catching those.
+        catching those, or subscribe to the `document.*` webhooks instead.
 
         Documents the product files for its own machinery are never listed.
         """
@@ -2103,6 +2170,40 @@ class AsyncPayroll(_AsyncNamespace):
         super().__init__(transport)
         self.payslips = AsyncPayrollPayslips(transport)
         self.single_adjustments = AsyncPayrollSingleAdjustments(transport)
+
+
+class AsyncPermissionTemplates(_AsyncNamespace):
+    """`clockster.permission_templates`."""
+
+    async def get(self, id: int) -> PermissionTemplatesGetResponse:
+        """Read one permission template
+
+        One template by id. Another company's id answers `404`.
+        """
+        return cast(
+            PermissionTemplatesGetResponse,
+            await self._transport.request(
+                "GET",
+                f"/company/v3/permission-templates/{id}",
+            ),
+        )
+
+    async def list(self, *, per_page: int | None = None, cursor: str | None = None, search: str | None = None, updated_since: str | None = None, include: list[str] | None = None, role: PermissionTemplatesRole | None = None) -> PermissionTemplatesListResponse:
+        """List permission templates
+
+        The company's permission templates, ordered by id. Each sets a role and what that role
+        may do; `is_default` marks the one a new employee gets. The abilities themselves are
+        not part of this API: pick a template by its title, and see what it allows in the web
+        application.
+        """
+        return cast(
+            PermissionTemplatesListResponse,
+            await self._transport.request(
+                "GET",
+                "/company/v3/permission-templates",
+                query={"per_page": per_page, "cursor": cursor, "search": search, "updated_since": updated_since, "include": include, "role": role},
+            ),
+        )
 
 
 class AsyncPositions(_AsyncNamespace):
@@ -2590,7 +2691,8 @@ class AsyncUsers(_AsyncNamespace):
 
         One employee by our id. Prefer it over `?ids=` when you expect exactly one: someone who
         is not yours answers `404`, where the listing answers `200` with an empty array, so a
-        status can be branched on without counting.
+        status can be branched on without counting. `permission_template` and the three
+        `managed_*` relations need `access:read`.
 
         Reachable for a dismissed person too.
         """
@@ -2607,7 +2709,9 @@ class AsyncUsers(_AsyncNamespace):
         """List employees
 
         The roster as we hold it. Every scalar is always present; a relation appears only when
-        `include` names it.
+        `include` names it. `permission_template` and the three `managed_*` relations say what a
+        person may do, and need `access:read`. The same scope read from the other side, the
+        `managers` of a location, department or grouping, needs only `structure:read`.
 
         **`status` decides whether the people who left are in the answer** — `active` by
         default, `dismissed` for only them, `all` for both. A dismissed employee keeps their
@@ -2632,11 +2736,30 @@ class AsyncUsers(_AsyncNamespace):
     async def upsert(self, body: UsersUpsertBody) -> UsersUpsertResponse:
         """Create or update employees
 
-        The roster, written in batches of up to 100. `external_id` is optional here and behaves
-        as it does everywhere: an item carrying one updates the person it names, an item without
-        one always creates. `first_name`, `role` and `location_id` are the minimum.
+        The roster, written in batches of up to 100. An item names the person it updates by
+        `id`, the one this API issued, or by `external_id`, your own key; an item naming neither
+        always creates. `first_name` and `location_id` are the minimum on an item that may
+        create. Send `id` and `external_id` together to give your key to somebody added in the
+        web application. A dismissed person's `id` is refused: they come back in the application.
 
-        The field set is what an HR system holds about an employee.
+        The field set is what an HR system holds about an employee, and what they may do.
+
+        **Access needs its own scope.** `role`, `permission_template_id` and the three
+        `managed_*` lists set what a person may do, so an item changing them needs
+        `access:write` beside `users:write` (`full` covers both, except through the MCP server,
+        which never sets them): any template or managed list sent, a role other than the one
+        held, or a new admin. Sending the role a person already has needs nothing more, so a
+        roster resend keeps working on `users:write`. These fields carry `x-clockster-scope` in
+        this document.
+
+        Managed scope narrows only an admin whose permission template cannot see every location,
+        department or grouping: they then see the people of what they manage. No managed
+        groupings means no limit by grouping, while no managed locations or departments means
+        nobody to see through them. An admin moved to another location manages it from then on.
+
+        A demoted admin loses their managed scope. **A request still waiting on them to approve
+        skips their turn** and moves on to the next approver; it is cancelled, and its requester
+        told, only when they were the last approver left to decide.
 
         A person created here reaches the turnstiles of their location, and every location's
         devices are told once for the whole batch rather than once per person.
@@ -2785,6 +2908,7 @@ class _AsyncClocksterApi(_AsyncNamespace):
         self.files = AsyncFiles(transport)
         self.locations = AsyncLocations(transport)
         self.payroll = AsyncPayroll(transport)
+        self.permission_templates = AsyncPermissionTemplates(transport)
         self.positions = AsyncPositions(transport)
         self.schedules = AsyncSchedules(transport)
         self.tasks = AsyncTasks(transport)

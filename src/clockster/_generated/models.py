@@ -120,6 +120,11 @@ __all__ = [
     "PayrollSingleAdjustmentsListRow",
     "PayrollSingleAdjustmentsListRowUser",
     "PayrollSingleAdjustmentsType",
+    "PermissionTemplatesGetData",
+    "PermissionTemplatesGetResponse",
+    "PermissionTemplatesListResponse",
+    "PermissionTemplatesListRow",
+    "PermissionTemplatesRole",
     "PositionsDeleteResponse",
     "PositionsGetData",
     "PositionsGetResponse",
@@ -144,12 +149,14 @@ __all__ = [
     "SchedulesType",
     "TasksGetData",
     "TasksGetDataItem",
+    "TasksGetDataUser",
     "TasksGetResponse",
     "TasksInclude",
     "TasksListMeta",
     "TasksListResponse",
     "TasksListRow",
     "TasksListRowItem",
+    "TasksListRowUser",
     "TasksPriority",
     "TasksStatus",
     "TasksUpsertBody",
@@ -188,6 +195,7 @@ __all__ = [
     "UserRequestsListRowContent",
     "UserRequestsListRowContentClockin",
     "UserRequestsListRowPeriod",
+    "UserRequestsListRowUser",
     "UserRequestsStatus",
     "UserRequestsType",
     "UsersDismissBody",
@@ -200,6 +208,7 @@ __all__ = [
     "UsersGetDataDismissal",
     "UsersGetDataLocation",
     "UsersGetDataMeta",
+    "UsersGetDataPermissionTemplate",
     "UsersGetResponse",
     "UsersInclude",
     "UsersListResponse",
@@ -208,6 +217,7 @@ __all__ = [
     "UsersListRowDismissal",
     "UsersListRowLocation",
     "UsersListRowMeta",
+    "UsersListRowPermissionTemplate",
     "UsersLocale",
     "UsersRole",
     "UsersStatus",
@@ -288,6 +298,8 @@ PayrollPayslipsStatus = Literal["draft", "approved", "paid"]
 
 PayrollSingleAdjustmentsType = Literal["service_charge", "single_addition_pre_tax", "single_addition_post_tax", "single_loan", "single_deduction_pre_tax", "single_deduction_post_tax", "withholding"]
 
+PermissionTemplatesRole = Literal["admin", "employee"]
+
 SchedulesLeaveType = Literal["annual", "unpaid", "sick", "unpaid_sick", "maternity", "paternity", "special", "day_off", "compensatory", "personal", "emergency", "unexcused_absence"]
 
 SchedulesType = Literal["work", "free", "leave"]
@@ -312,7 +324,7 @@ UsersEmployment = Literal["full_time", "part_time", "irregular_hours", "contract
 
 UsersGender = Literal["male", "female", "other"]
 
-UsersInclude = Literal["location", "locations", "department", "position", "user_filters", "dismissal", "meta"]
+UsersInclude = Literal["location", "locations", "department", "position", "user_filters", "dismissal", "meta", "permission_template", "managed_locations", "managed_departments", "managed_user_filters"]
 
 UsersLocale = Literal["en", "ru", "kk", "uk", "id", "uz", "az", "fr", "vi", "zh"]
 
@@ -322,7 +334,7 @@ UsersStatus = Literal["active", "dismissed", "all"]
 
 WebhooksDeliveriesInclude = Literal["payload"]
 
-WebhooksEvent = Literal["user.created", "user.updated", "user.deleted", "user.restored", "user.purged", "location.created", "location.updated", "location.deleted", "department.created", "department.updated", "department.deleted", "position.created", "position.updated", "position.deleted", "task.created", "task.completed", "task.approved", "task.rejected", "task.reopened", "task.deleted"]
+WebhooksEvent = Literal["user.created", "user.updated", "user.deleted", "user.restored", "user.purged", "location.created", "location.updated", "location.deleted", "department.created", "department.updated", "department.deleted", "position.created", "position.updated", "position.deleted", "task.created", "task.completed", "task.approved", "task.rejected", "task.reopened", "task.deleted", "checklist.created", "checklist.completed", "checklist.approved", "checklist.rejected", "checklist.deleted", "document.signed", "document.rejected", "document.revoked", "document.annulled", "payslip.approved", "payslip.deleted"]
 
 class WorkSchedule(TypedDict):
     # Which kind of day this is, and with it what else the item requires.
@@ -468,7 +480,7 @@ class AttendanceListRow(TypedDict):
     address: str | None
     comment: str | None
     user: NotRequired[EmployeeShort]
-    location: NotRequired[AttendanceListRowLocation]
+    location: NotRequired[AttendanceListRowLocation | None]
     attachments: NotRequired[list[AttendanceListRowAttachment]]
 
 class AttendanceListRowLocation(TypedDict):
@@ -915,6 +927,7 @@ class DocumentsListRow(TypedDict):
     expiration_date: str | None
     parent_document_id: int | None
     signature: DocumentsListRowSignature
+    revoked_at: str | None
     created_at: str
     updated_at: str
     attachments: NotRequired[list[DocumentsListRowAttachment]]
@@ -1004,6 +1017,7 @@ class DocumentsGetData(TypedDict):
     expiration_date: str | None
     parent_document_id: int | None
     signature: DocumentsGetDataSignature
+    revoked_at: str | None
     created_at: str
     updated_at: str
     attachments: NotRequired[list[DocumentsGetDataAttachment]]
@@ -1230,6 +1244,32 @@ class PayrollSingleAdjustmentsCreateAdjustment(TypedDict):
 class PayrollSingleAdjustmentsDeleteResponse(TypedDict):
     data: DeleteOutcome
 
+class PermissionTemplatesListResponse(TypedDict):
+    data: list[PermissionTemplatesListRow]
+    links: PageLinks
+    meta: PageMeta
+
+class PermissionTemplatesListRow(TypedDict):
+    id: int
+    title: str
+    description: str | None
+    role: str | None
+    is_default: bool
+    created_at: str
+    updated_at: str
+
+class PermissionTemplatesGetResponse(TypedDict):
+    data: PermissionTemplatesGetData
+
+class PermissionTemplatesGetData(TypedDict):
+    id: int
+    title: str
+    description: str | None
+    role: str | None
+    is_default: bool
+    created_at: str
+    updated_at: str
+
 class PositionsListResponse(TypedDict):
     data: list[PositionsListRow]
     links: PageLinks
@@ -1363,8 +1403,8 @@ class TasksListRow(TypedDict):
     status: str
     active: bool
     priority: int
-    user_id: int
-    author_id: int
+    user_id: int | None
+    author_id: int | None
     category_id: int | None
     location_id: int | None
     department_id: int | None
@@ -1382,14 +1422,22 @@ class TasksListRow(TypedDict):
     updated_at: str
     items: NotRequired[list[TasksListRowItem]]
     managers: NotRequired[list[EmployeeShort]]
-    user: NotRequired[EmployeeShort]
-    author: NotRequired[EmployeeShort]
+    user: NotRequired[TasksListRowUser | None]
+    author: NotRequired[TasksListRowUser | None]
 
 class TasksListRowItem(TypedDict):
     id: int
     title: str
     order: int
     is_completed: bool
+
+class TasksListRowUser(TypedDict):
+    id: int
+    external_id: str | None
+    code: str | None
+    first_name: str
+    middle_name: str | None
+    last_name: str
 
 class TasksListMeta(TypedDict):
     per_page: int
@@ -1458,8 +1506,8 @@ class TasksGetData(TypedDict):
     status: str
     active: bool
     priority: int
-    user_id: int
-    author_id: int
+    user_id: int | None
+    author_id: int | None
     category_id: int | None
     location_id: int | None
     department_id: int | None
@@ -1477,14 +1525,22 @@ class TasksGetData(TypedDict):
     updated_at: str
     items: NotRequired[list[TasksGetDataItem]]
     managers: NotRequired[list[EmployeeShort]]
-    user: NotRequired[EmployeeShort]
-    author: NotRequired[EmployeeShort]
+    user: NotRequired[TasksGetDataUser | None]
+    author: NotRequired[TasksGetDataUser | None]
 
 class TasksGetDataItem(TypedDict):
     id: int
     title: str
     order: int
     is_completed: bool
+
+class TasksGetDataUser(TypedDict):
+    id: int
+    external_id: str | None
+    code: str | None
+    first_name: str
+    middle_name: str | None
+    last_name: str
 
 class TimesheetsListResponse(TypedDict):
     data: list[TimesheetsListRow]
@@ -1614,21 +1670,29 @@ class UserRequestsListRow(TypedDict):
     type: str
     subtype: str | None
     status: str
-    user_id: int
-    author_id: int
+    user_id: int | None
+    author_id: int | None
     period: UserRequestsListRowPeriod
     comment: str | None
     amount: float | None
     currency: str | None
     created_at: str
     updated_at: str
-    user: NotRequired[EmployeeShort]
-    author: NotRequired[EmployeeShort]
+    user: NotRequired[UserRequestsListRowUser | None]
+    author: NotRequired[UserRequestsListRowUser | None]
     content: NotRequired[UserRequestsListRowContent]
 
 class UserRequestsListRowPeriod(TypedDict):
     date_start: str | None
     date_end: str | None
+
+class UserRequestsListRowUser(TypedDict):
+    id: int
+    external_id: str | None
+    code: str | None
+    first_name: str
+    middle_name: str | None
+    last_name: str
 
 class UserRequestsListRowContent(TypedDict):
     type: str
@@ -1648,8 +1712,8 @@ class UserRequestsGetData(TypedDict):
     type: str
     subtype: str | None
     status: str
-    user_id: int
-    author_id: int
+    user_id: int | None
+    author_id: int | None
     period: UserRequestsGetDataPeriod
     comment: str | None
     amount: float | None
@@ -1700,37 +1764,21 @@ class UsersListRow(TypedDict):
     created_at: str
     updated_at: str
     dismissed_at: str | None
-    dismissal: NotRequired[UsersListRowDismissal]
-    location: NotRequired[UsersListRowLocation]
+    dismissal: NotRequired[UsersListRowDismissal | None]
+    meta: NotRequired[UsersListRowMeta | None]
+    location: NotRequired[UsersListRowLocation | None]
     locations: NotRequired[list[UsersListRowLocation]]
-    department: NotRequired[UsersListRowDepartment]
-    position: NotRequired[UsersListRowDepartment]
+    department: NotRequired[UsersListRowDepartment | None]
+    position: NotRequired[UsersListRowDepartment | None]
     user_filters: NotRequired[list[UsersListRowDepartment]]
-    meta: NotRequired[UsersListRowMeta]
+    permission_template: NotRequired[UsersListRowPermissionTemplate | None]
+    managed_locations: NotRequired[list[UsersListRowLocation]]
+    managed_departments: NotRequired[list[UsersListRowDepartment]]
+    managed_user_filters: NotRequired[list[UsersListRowDepartment]]
 
 class UsersListRowDismissal(TypedDict):
     id: int
     title: str
-
-class UsersListRowLocation(TypedDict):
-    id: int
-    external_id: str | None
-    code: str | None
-    title: str
-    description: str | None
-    latitude: float | None
-    longitude: float | None
-    radius: int
-    created_at: str
-    updated_at: str
-
-class UsersListRowDepartment(TypedDict):
-    id: int
-    external_id: str | None
-    title: str
-    description: str | None
-    created_at: str
-    updated_at: str
 
 class UsersListRowMeta(TypedDict):
     birth_place: str
@@ -1769,6 +1817,35 @@ class UsersListRowMeta(TypedDict):
     gov_savings_id: str | None
     gov_savings_acc: str | None
 
+class UsersListRowLocation(TypedDict):
+    id: int
+    external_id: str | None
+    code: str | None
+    title: str
+    description: str | None
+    latitude: float | None
+    longitude: float | None
+    radius: int
+    created_at: str
+    updated_at: str
+
+class UsersListRowDepartment(TypedDict):
+    id: int
+    external_id: str | None
+    title: str
+    description: str | None
+    created_at: str
+    updated_at: str
+
+class UsersListRowPermissionTemplate(TypedDict):
+    id: int
+    title: str
+    description: str | None
+    role: str | None
+    is_default: bool
+    created_at: str
+    updated_at: str
+
 class UsersDismissResponse(TypedDict):
     data: list[UpsertOutcome]
 
@@ -1790,11 +1867,13 @@ class UsersUpsertBody(TypedDict):
     users: list[UsersUpsertUser]
 
 class UsersUpsertUser(TypedDict):
-    # Your own key for this row. Send it on every write and the next one updates rather than
-    # duplicates.
+    # Who to update, by the id this API issued. Names somebody already here and never creates.
+    id: NotRequired[int | None]
+    # Your own key for the person. Without `id`, whoever holds it is updated, or someone new created
+    # under it; beside `id`, it is given to that person, and null takes theirs off.
     external_id: NotRequired[str | None]
-    # Given name. The one field every person must have.
-    first_name: str
+    # Given name. Required on an item that may create someone: every item without `id`.
+    first_name: NotRequired[str]
     # Middle name, where the place they live uses one.
     middle_name: NotRequired[str | None]
     # Family name.
@@ -1807,8 +1886,11 @@ class UsersUpsertUser(TypedDict):
     phone: NotRequired[str | None]
     # A second phone number.
     extra_phone: NotRequired[str | None]
-    # Whether the person administers the company or is an employee in it.
-    role: UsersRole
+    # Whether the person administers the company or is an employee in it; someone new is an employee
+    # unless this says otherwise. A role other than the one held, or a new admin, needs
+    # `access:write`, and resets their abilities to the role's own, taking any permission template
+    # off.
+    role: NotRequired[UsersRole]
     # Their gender, as the personnel file records it.
     gender: NotRequired[UsersGender | None]
     # Which language the application speaks to them in.
@@ -1833,8 +1915,9 @@ class UsersUpsertUser(TypedDict):
     employment: NotRequired[UsersEmployment | None]
     # Free text about what this person is responsible for.
     responsibility: NotRequired[str | None]
-    # The location they are filed under, by id. Required — everybody belongs somewhere.
-    location_id: int
+    # The location they are filed under, by id. Required on an item that may create someone —
+    # everybody belongs somewhere.
+    location_id: NotRequired[int]
     # Every other location they may work at, by id, beside the one they are filed under.
     locations: NotRequired[list[int] | None]
     # The department this is filed against, by id. Null clears it.
@@ -1843,6 +1926,19 @@ class UsersUpsertUser(TypedDict):
     position_id: NotRequired[int | None]
     # The groupings they belong to, by id.
     user_filters: NotRequired[list[int] | None]
+    # The permission template to give them, by id from `GET /permission-templates`. It sets their
+    # role too, so a `role` beside it must match. Null takes their template off, leaving the role's
+    # own abilities. Needs `access:write`.
+    permission_template_id: NotRequired[int | None]
+    # The locations they manage, by id, replacing those they do; null or an empty list clears them.
+    # Their own location is always among them. Admins only; needs `access:write`.
+    managed_locations: NotRequired[list[int] | None]
+    # The departments they manage, by id, replacing those they do; null or an empty list clears
+    # them. Admins only; needs `access:write`.
+    managed_departments: NotRequired[list[int] | None]
+    # The groupings whose members they manage, by id, replacing those they do; null or an empty list
+    # clears them. Admins only; needs `access:write`.
+    managed_user_filters: NotRequired[list[int] | None]
 
 class UsersGetResponse(TypedDict):
     data: UsersGetData
@@ -1872,13 +1968,17 @@ class UsersGetData(TypedDict):
     created_at: str
     updated_at: str
     dismissed_at: str | None
-    location: NotRequired[UsersGetDataLocation]
+    location: NotRequired[UsersGetDataLocation | None]
     locations: NotRequired[list[UsersGetDataLocation]]
-    department: NotRequired[UsersGetDataDepartment]
-    position: NotRequired[UsersGetDataDepartment]
+    department: NotRequired[UsersGetDataDepartment | None]
+    position: NotRequired[UsersGetDataDepartment | None]
     user_filters: NotRequired[list[UsersGetDataDepartment]]
-    dismissal: NotRequired[UsersGetDataDismissal]
-    meta: NotRequired[UsersGetDataMeta]
+    dismissal: NotRequired[UsersGetDataDismissal | None]
+    meta: NotRequired[UsersGetDataMeta | None]
+    permission_template: NotRequired[UsersGetDataPermissionTemplate | None]
+    managed_locations: NotRequired[list[UsersGetDataLocation]]
+    managed_departments: NotRequired[list[UsersGetDataDepartment]]
+    managed_user_filters: NotRequired[list[UsersGetDataDepartment]]
 
 class UsersGetDataLocation(TypedDict):
     id: int
@@ -1940,6 +2040,15 @@ class UsersGetDataMeta(TypedDict):
     health_insurance_id: str | None
     gov_savings_id: str | None
     gov_savings_acc: str | None
+
+class UsersGetDataPermissionTemplate(TypedDict):
+    id: int
+    title: str
+    description: str | None
+    role: str | None
+    is_default: bool
+    created_at: str
+    updated_at: str
 
 class WebhooksListResponse(TypedDict):
     data: list[WebhooksListRow]
