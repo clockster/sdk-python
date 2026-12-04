@@ -22,6 +22,7 @@ a type in the right-hand column needs the name beside it; the values are what th
 | `DocumentSigner` | `DocumentsGetDataSigner`, `DocumentsListRowSigner` |
 | `Employee` | `UsersGetData`, `UsersListRow` |
 | `EmployeeDismissal` | `UsersGetDataDismissal`, `UsersListRowDismissal` |
+| `EmployeeIdentity` | `TimesheetsListRowUser` |
 | `EmployeeMeta` | `UsersGetDataMeta`, `UsersListRowMeta` |
 | `EmployeeShort` | `ChecklistsGetDataItemUser`, `ChecklistsListRowItemUser`, `TasksGetDataUser`, `TasksListRowUser`, `UserRequestsListRowUser` |
 | `EntityRef` | `TimesheetsListRowPlannedShiftLocation` |
@@ -60,6 +61,10 @@ filters alike; each is a type of its own now.
 - A `WebhookDelivery`'s `processed_at` is `None` until it is processed, and its `payload` is
   `NotRequired`: `GET /webhooks/deliveries` leaves it out, `GET /webhooks/deliveries/{id}`
   answers it.
+- A `WebhookEndpoint`'s `title` and `contact_email` are `str | None`, as an endpoint may be saved
+  without them. A `WebhookDelivery`'s `webhook_id` is `int | None`, `None` once its endpoint is
+  deleted, and so is its `response_status`, before the first attempt and when the endpoint gave no
+  answer.
 - `PageMeta.path` is `NotRequired`, and `PageMeta` is the `meta` of `GET /tasks`, `GET /checklists`
   and `GET /payroll/payslips` too, which answer no `path`.
 
@@ -74,14 +79,17 @@ filters alike; each is a type of its own now.
 Reaches you whether or not you update this package.
 
 - Nothing the API answers changes; the document describes it anew. Each shape answered in several
-  places — 37 in all, from `Location` to `WebhookDelivery` — is named once in `components` and
+  places — 38 in all, from `Location` to `WebhookDelivery` — is named once in `components` and
   referred to wherever it stands, through `oneOf` with `null` where the field may be null. A client
   generated from it gets one type per entity rather than one per place.
 - The document now says what the API already answered: payslip amounts (`ctc`, `loan_repaid` and a
   line's `value`) and a task's `kpi_plan` and `kpi_fact` are decimals; a leave's `start`, `end` and
-  `timezone` are `null` on `GET /schedules/{id}`, as on `POST /schedules`; `period.date_start` and
-  `period.date_end` may be `null` on `GET /user-requests/{id}`, as on `GET /user-requests`; and
-  `processed_at` is `null` on a delivery still pending.
+  `timezone` are `null` on `GET /schedules/{id}`, as on `POST /schedules`; and `period.date_start`
+  and `period.date_end` may be `null` on `GET /user-requests/{id}`, as on `GET /user-requests`.
+- So it does for webhooks: an endpoint saved without a `title` or `contact_email` answers `null`
+  for it; a delivery's `processed_at` is `null` while it is pending, its `response_status` before
+  the first attempt and when the endpoint gave no answer, and its `webhook_id` once the endpoint is
+  deleted.
 - A card and its listing share one shape, which admits what either answers: `meta.path` is
   optional, as the listings of tasks, checklists and payslips answer none; on
   `GET /user-requests/{id}`, `content` and its `clockins` are optional, and the listing's `user`,

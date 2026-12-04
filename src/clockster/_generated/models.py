@@ -66,6 +66,7 @@ __all__ = [
     "DocumentsUpsertResponse",
     "Employee",
     "EmployeeDismissal",
+    "EmployeeIdentity",
     "EmployeeMeta",
     "EmployeeShort",
     "EntityRef",
@@ -142,7 +143,6 @@ __all__ = [
     "TimesheetsListRowActualShift",
     "TimesheetsListRowPlanned",
     "TimesheetsListRowPlannedShift",
-    "TimesheetsListRowUser",
     "TimesheetsListRowVariance",
     "UpsertOutcome",
     "UserFilter",
@@ -391,6 +391,14 @@ class EmployeeShort(TypedDict):
     first_name: str
     middle_name: str | None
     last_name: str
+
+class EmployeeIdentity(TypedDict):
+    id: int
+    external_id: str | None
+    code: NotRequired[str | None]
+    first_name: NotRequired[str]
+    middle_name: NotRequired[str | None]
+    last_name: NotRequired[str]
 
 class UpsertOutcome(TypedDict):
     external_id: str | None
@@ -773,9 +781,9 @@ class PayslipLine(TypedDict):
 
 class WebhookEndpoint(TypedDict):
     id: int
-    title: str
+    title: str | None
     url: str
-    contact_email: str
+    contact_email: str | None
     secret: str
     events: list[str]
     auth: WebhookEndpointAuth
@@ -796,11 +804,11 @@ class WebhookHealth(TypedDict):
 
 class WebhookDelivery(TypedDict):
     id: int
-    webhook_id: int
+    webhook_id: int | None
     event: str
     state: str
     attempts: int
-    response_status: int
+    response_status: int | None
     failure_reason: str | None
     occurred_at: str
     next_attempt_at: str | None
@@ -1287,18 +1295,10 @@ class TimesheetsListResponse(TypedDict):
 
 class TimesheetsListRow(TypedDict):
     date: str
-    user: TimesheetsListRowUser
+    user: EmployeeIdentity
     planned: TimesheetsListRowPlanned | None
     actual: NotRequired[TimesheetsListRowActual]
     variance: NotRequired[TimesheetsListRowVariance]
-
-class TimesheetsListRowUser(TypedDict):
-    id: int
-    external_id: str | None
-    code: NotRequired[str | None]
-    first_name: NotRequired[str]
-    middle_name: NotRequired[str | None]
-    last_name: NotRequired[str]
 
 class TimesheetsListRowPlanned(TypedDict):
     schedule_id: int
