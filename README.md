@@ -69,13 +69,14 @@ clockster = Clockster(
     token,
     base_url="https://demo.clockster.com",  # a demo stand instead of production
     timeout=60.0,                           # seconds, applied to each request
-    user_agent="acme-hr/1.4",               # names your integration in our request log
+    user_agent="acme-hr/1.4",               # your integration, ahead of this SDK in our request log
     client=recording,                       # your own httpx client, yours to close
 )
 ```
 
-Requests carry `clockster-python/<version>` unless `user_agent` says otherwise, so our request log
-shows which client made a call. The token is read per request, so rotating it does not require a
+Requests carry `clockster-python/<version>`, after your `user_agent` where you give one
+(`acme-hr/1.4 clockster-python/<version>`), so our request log shows which integration made a call
+and through which client. The token is read per request, so rotating it does not require a
 new client.
 
 ## Refusals
@@ -167,9 +168,9 @@ The shapes are `TypedDict`s, so a type checker sees the fields of a row while yo
 plain dictionaries:
 
 ```python
-from clockster.models import UsersListRow
+from clockster.models import Employee
 
-user: UsersListRow
+user: Employee
 for user in paginate(clockster.users.list):
     print(user["first_name"])
 ```

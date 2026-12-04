@@ -21,7 +21,7 @@ def paginate(listing: Callable[..., Any], **filters: Any) -> Iterator[Any]:
     A refused page raises where it was refused, so a half-read listing is never mistaken for the
     whole of one. Annotate the loop variable to get the row type back:
 
-        user: UsersListRow
+        user: Employee
         for user in paginate(clockster.users.list):
             ...
 

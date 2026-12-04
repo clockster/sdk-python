@@ -17,7 +17,8 @@ DEFAULT_BASE_URL = "https://api.clockster.com"
 
 DEFAULT_TIMEOUT = 30.0
 
-# Sent so our request log says which client made a call rather than which HTTP library did.
+# Sent so our request log says which client made a call rather than which HTTP library did, after
+# the integration's own name where it gives one.
 DEFAULT_USER_AGENT = f"clockster-python/{__version__}"
 
 
@@ -54,7 +55,7 @@ class _Transport:
         *,
         base_url: str = DEFAULT_BASE_URL,
         timeout: float = DEFAULT_TIMEOUT,
-        user_agent: str = DEFAULT_USER_AGENT,
+        user_agent: str = "",
     ) -> None:
         if not token:
             raise ValueError("A company API key is required. Create one under Settings, API.")
@@ -62,7 +63,8 @@ class _Transport:
         self._token = token
         self._base_url = base_url.rstrip("/")
         self._timeout = timeout
-        self._user_agent = user_agent
+        own = user_agent.strip()
+        self._user_agent = f"{own} {DEFAULT_USER_AGENT}" if own else DEFAULT_USER_AGENT
 
     def _build(
         self,
@@ -143,7 +145,7 @@ class _SyncTransport(_Transport):
         *,
         base_url: str = DEFAULT_BASE_URL,
         timeout: float = DEFAULT_TIMEOUT,
-        user_agent: str = DEFAULT_USER_AGENT,
+        user_agent: str = "",
         client: httpx.Client | None = None,
     ) -> None:
         super().__init__(token, base_url=base_url, timeout=timeout, user_agent=user_agent)
@@ -186,7 +188,7 @@ class _AsyncTransport(_Transport):
         *,
         base_url: str = DEFAULT_BASE_URL,
         timeout: float = DEFAULT_TIMEOUT,
-        user_agent: str = DEFAULT_USER_AGENT,
+        user_agent: str = "",
         client: httpx.AsyncClient | None = None,
     ) -> None:
         super().__init__(token, base_url=base_url, timeout=timeout, user_agent=user_agent)

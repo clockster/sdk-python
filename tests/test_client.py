@@ -10,6 +10,7 @@ import httpx
 import pytest
 
 from clockster import (
+    DEFAULT_USER_AGENT,
     AsyncClockster,
     AuthenticationError,
     Clockster,
@@ -17,6 +18,7 @@ from clockster import (
     NotFoundError,
     RateLimitError,
     ValidationError,
+    __version__,
 )
 from clockster.models import SchedulesCreateBody, UsersUpsertBody
 
@@ -210,16 +212,46 @@ def test_names_this_sdk_in_the_user_agent() -> None:
     client(answer={"data": []}, seen=seen).users.list()
 
     # So the request log says which client made a call rather than which HTTP library did.
-    assert seen[0].headers["User-Agent"].startswith("clockster-python/")
+    assert seen[0].headers["User-Agent"] == f"clockster-python/{__version__}"
 
 
-def test_an_integration_can_name_itself_instead() -> None:
+@pytest.mark.parametrize("own", ["", "   "])
+def test_a_blank_integration_name_leaves_this_sdk_alone(own: str) -> None:
+    seen: list[httpx.Request] = []
+
+    Clockster("token", user_agent=own, client=stub(answer={"data": []}, seen=seen)).users.list()
+
+    assert seen[0].headers["User-Agent"] == DEFAULT_USER_AGENT
+
+
+def test_an_integration_names_itself_ahead_of_this_sdk() -> None:
     seen: list[httpx.Request] = []
 
     named = Clockster(
-        "token", user_agent="acme-hr/1.4", client=stub(answer={"data": []}, seen=seen)
+        "token", user_agent=" acme-hr/1.4 ", client=stub(answer={"data": []}, seen=seen)
     )
 
     named.users.list()
 
-    assert seen[0].headers["User-Agent"] == "acme-hr/1.4"
+    assert seen[0].headers["User-Agent"] == f"acme-hr/1.4 clockster-python/{__version__}"
+
+
+def test_the_async_client_names_an_integration_the_same_way() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+
+        return httpx.Response(200, json={"data": []})
+
+    async def scenario() -> None:
+        async with AsyncClockster(
+            "token",
+            user_agent="acme-hr/1.4",
+            client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+        ) as clockster:
+            await clockster.users.list()
+
+    asyncio.run(scenario())
+
+    assert seen[0].headers["User-Agent"] == f"acme-hr/1.4 clockster-python/{__version__}"

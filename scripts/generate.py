@@ -100,7 +100,7 @@ def camel(name: str) -> str:
 
 def singular(name: str) -> str:
     """`Shifts` is a list of `Shift`, and `Attendance` is a list of `Attendance`."""
-    # The rows of a listing are what a caller iterates, and `UsersListRow` is what to call one.
+    # The rows of a listing are what a caller iterates, and `TimesheetsListRow` is what to call one.
     if name.endswith("Data"):
         return f"{name[:-4]}Row"
 
@@ -146,7 +146,10 @@ class Models:
             # Reserved before the body is built: a component that reaches itself would otherwise
             # recur forever.
             self.blocks[name] = ""
+            # A scope of its own, so a nested shape two components share is named after each.
+            outer, self.scope = self.scope, name
             self.blocks[name] = self.typed_dict(name, self.document["components"]["schemas"][name])
+            self.scope = outer
 
         return name
 
