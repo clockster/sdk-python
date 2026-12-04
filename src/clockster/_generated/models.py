@@ -15,85 +15,71 @@ if TYPE_CHECKING:
     from typing_extensions import NotRequired
 
 __all__ = [
+    "Attachment",
     "AttendanceInclude",
     "AttendanceListResponse",
     "AttendanceListRow",
-    "AttendanceListRowAttachment",
-    "AttendanceListRowLocation",
     "AttendanceRecordAttendanceItem",
     "AttendanceRecordBody",
     "AttendanceRecordResponse",
     "AttendanceRecordRow",
     "AttendanceSource",
     "AttendanceStatus",
+    "Checklist",
+    "ChecklistComment",
+    "ChecklistIssue",
+    "ChecklistItem",
+    "ChecklistManager",
     "ChecklistsCreateBody",
     "ChecklistsCreateChecklist",
     "ChecklistsCreateChecklistItem",
     "ChecklistsCreateResponse",
     "ChecklistsDeleteResponse",
-    "ChecklistsGetData",
-    "ChecklistsGetDataComment",
-    "ChecklistsGetDataIssue",
-    "ChecklistsGetDataItem",
-    "ChecklistsGetDataItemAttachment",
-    "ChecklistsGetDataItemUser",
-    "ChecklistsGetDataManager",
     "ChecklistsGetResponse",
     "ChecklistsInclude",
     "ChecklistsItemType",
-    "ChecklistsListMeta",
     "ChecklistsListResponse",
-    "ChecklistsListRow",
-    "ChecklistsListRowComment",
-    "ChecklistsListRowIssue",
-    "ChecklistsListRowItem",
-    "ChecklistsListRowItemAttachment",
-    "ChecklistsListRowItemUser",
-    "ChecklistsListRowManager",
     "ChecklistsPriority",
     "ChecklistsStatus",
     "ChecklistsType",
     "DeleteOutcome",
+    "Department",
     "DepartmentsDeleteResponse",
-    "DepartmentsGetData",
     "DepartmentsGetResponse",
     "DepartmentsInclude",
     "DepartmentsListResponse",
-    "DepartmentsListRow",
     "DepartmentsUpsertBody",
     "DepartmentsUpsertItem",
     "DepartmentsUpsertResponse",
+    "Document",
+    "DocumentSignature",
+    "DocumentSigner",
     "DocumentsDeleteResponse",
     "DocumentsEmploymentType",
-    "DocumentsGetData",
-    "DocumentsGetDataAttachment",
-    "DocumentsGetDataLaborContract",
-    "DocumentsGetDataSignature",
-    "DocumentsGetDataSigner",
     "DocumentsGetResponse",
     "DocumentsInclude",
     "DocumentsListResponse",
-    "DocumentsListRow",
-    "DocumentsListRowAttachment",
-    "DocumentsListRowLaborContract",
-    "DocumentsListRowSignature",
-    "DocumentsListRowSigner",
     "DocumentsParty",
     "DocumentsType",
     "DocumentsUpsertBody",
     "DocumentsUpsertDocument",
     "DocumentsUpsertResponse",
+    "Employee",
+    "EmployeeDismissal",
+    "EmployeeIdentity",
+    "EmployeeMeta",
     "EmployeeShort",
+    "EntityRef",
     "FilesUploadData",
     "FilesUploadResponse",
     "FreeSchedule",
+    "LaborContract",
     "LeaveSchedule",
+    "Location",
     "LocationsDeleteResponse",
-    "LocationsGetData",
     "LocationsGetResponse",
     "LocationsInclude",
     "LocationsListResponse",
-    "LocationsListRow",
     "LocationsUpsertBody",
     "LocationsUpsertItem",
     "LocationsUpsertResponse",
@@ -101,11 +87,8 @@ __all__ = [
     "MeResponse",
     "PageLinks",
     "PageMeta",
-    "PayrollPayslipsListMeta",
     "PayrollPayslipsListResponse",
     "PayrollPayslipsListRow",
-    "PayrollPayslipsListRowAddition",
-    "PayrollPayslipsListRowDeduction",
     "PayrollPayslipsListRowPeriod",
     "PayrollPayslipsListRowSalary",
     "PayrollPayslipsListRowUser",
@@ -113,50 +96,39 @@ __all__ = [
     "PayrollSingleAdjustmentsCreateAdjustment",
     "PayrollSingleAdjustmentsCreateBody",
     "PayrollSingleAdjustmentsCreateResponse",
-    "PayrollSingleAdjustmentsCreateRow",
-    "PayrollSingleAdjustmentsCreateRowUser",
     "PayrollSingleAdjustmentsDeleteResponse",
     "PayrollSingleAdjustmentsListResponse",
-    "PayrollSingleAdjustmentsListRow",
-    "PayrollSingleAdjustmentsListRowUser",
     "PayrollSingleAdjustmentsType",
-    "PermissionTemplatesGetData",
+    "PayslipLine",
+    "PermissionTemplate",
     "PermissionTemplatesGetResponse",
     "PermissionTemplatesListResponse",
-    "PermissionTemplatesListRow",
     "PermissionTemplatesRole",
+    "Position",
     "PositionsDeleteResponse",
-    "PositionsGetData",
     "PositionsGetResponse",
     "PositionsListResponse",
-    "PositionsListRow",
     "PositionsUpsertBody",
     "PositionsUpsertItem",
     "PositionsUpsertResponse",
     "Refusal",
     "RefusalError",
+    "Schedule",
+    "ScheduleShift",
+    "ScheduleUser",
     "SchedulesCreateBody",
     "SchedulesCreateResponse",
-    "SchedulesCreateRow",
-    "SchedulesCreateRowShift",
-    "SchedulesCreateRowUser",
     "SchedulesDeleteResponse",
-    "SchedulesGetData",
-    "SchedulesGetDataShift",
-    "SchedulesGetDataUser",
     "SchedulesGetResponse",
     "SchedulesLeaveType",
     "SchedulesType",
-    "TasksGetData",
-    "TasksGetDataItem",
-    "TasksGetDataUser",
+    "SingleAdjustment",
+    "SingleAdjustmentUser",
+    "Task",
+    "TaskItem",
     "TasksGetResponse",
     "TasksInclude",
-    "TasksListMeta",
     "TasksListResponse",
-    "TasksListRow",
-    "TasksListRowItem",
-    "TasksListRowUser",
     "TasksPriority",
     "TasksStatus",
     "TasksUpsertBody",
@@ -171,31 +143,23 @@ __all__ = [
     "TimesheetsListRowActualShift",
     "TimesheetsListRowPlanned",
     "TimesheetsListRowPlannedShift",
-    "TimesheetsListRowPlannedShiftLocation",
-    "TimesheetsListRowUser",
     "TimesheetsListRowVariance",
     "UpsertOutcome",
+    "UserFilter",
     "UserFiltersDeleteResponse",
-    "UserFiltersGetData",
     "UserFiltersGetResponse",
     "UserFiltersInclude",
     "UserFiltersListResponse",
-    "UserFiltersListRow",
     "UserFiltersUpsertBody",
     "UserFiltersUpsertItem",
     "UserFiltersUpsertResponse",
-    "UserRequestsGetData",
-    "UserRequestsGetDataContent",
-    "UserRequestsGetDataContentClockin",
-    "UserRequestsGetDataPeriod",
+    "UserRequest",
+    "UserRequestContent",
+    "UserRequestContentClockin",
+    "UserRequestPeriod",
     "UserRequestsGetResponse",
     "UserRequestsInclude",
     "UserRequestsListResponse",
-    "UserRequestsListRow",
-    "UserRequestsListRowContent",
-    "UserRequestsListRowContentClockin",
-    "UserRequestsListRowPeriod",
-    "UserRequestsListRowUser",
     "UserRequestsStatus",
     "UserRequestsType",
     "UsersDismissBody",
@@ -203,21 +167,9 @@ __all__ = [
     "UsersDismissUser",
     "UsersEmployment",
     "UsersGender",
-    "UsersGetData",
-    "UsersGetDataDepartment",
-    "UsersGetDataDismissal",
-    "UsersGetDataLocation",
-    "UsersGetDataMeta",
-    "UsersGetDataPermissionTemplate",
     "UsersGetResponse",
     "UsersInclude",
     "UsersListResponse",
-    "UsersListRow",
-    "UsersListRowDepartment",
-    "UsersListRowDismissal",
-    "UsersListRowLocation",
-    "UsersListRowMeta",
-    "UsersListRowPermissionTemplate",
     "UsersLocale",
     "UsersRole",
     "UsersStatus",
@@ -226,40 +178,26 @@ __all__ = [
     "UsersUpsertUser",
     "ValidationRefusal",
     "ValidationRefusalError",
+    "WebhookDelivery",
+    "WebhookDeliveryPayload",
+    "WebhookEndpoint",
+    "WebhookEndpointAuth",
+    "WebhookHealth",
     "WebhooksCreateAuthBasic",
     "WebhooksCreateBody",
-    "WebhooksCreateData",
-    "WebhooksCreateDataAuth",
-    "WebhooksCreateDataHealth",
     "WebhooksCreateResponse",
     "WebhooksDeleteResponse",
-    "WebhooksDeliveriesGetData",
-    "WebhooksDeliveriesGetDataPayload",
     "WebhooksDeliveriesGetResponse",
     "WebhooksDeliveriesInclude",
     "WebhooksDeliveriesListResponse",
-    "WebhooksDeliveriesListRow",
-    "WebhooksDeliveriesListRowPayload",
     "WebhooksDeliveriesRedeliverResponse",
     "WebhooksEvent",
     "WebhooksEventsListResponse",
-    "WebhooksGetData",
-    "WebhooksGetDataAuth",
-    "WebhooksGetDataHealth",
     "WebhooksGetResponse",
     "WebhooksListResponse",
-    "WebhooksListRow",
-    "WebhooksListRowAuth",
-    "WebhooksListRowHealth",
-    "WebhooksRotateSecretData",
-    "WebhooksRotateSecretDataAuth",
-    "WebhooksRotateSecretDataHealth",
     "WebhooksRotateSecretResponse",
     "WebhooksUpdateAuthBasic",
     "WebhooksUpdateBody",
-    "WebhooksUpdateData",
-    "WebhooksUpdateDataAuth",
-    "WebhooksUpdateDataHealth",
     "WebhooksUpdateResponse",
     "WorkSchedule",
     "WorkScheduleShift",
@@ -441,7 +379,7 @@ class PageLinks(TypedDict):
     next: str | None
 
 class PageMeta(TypedDict):
-    path: str
+    path: NotRequired[str]
     per_page: int
     next_cursor: str | None
     prev_cursor: str | None
@@ -454,6 +392,14 @@ class EmployeeShort(TypedDict):
     middle_name: str | None
     last_name: str
 
+class EmployeeIdentity(TypedDict):
+    id: int
+    external_id: str | None
+    code: NotRequired[str | None]
+    first_name: NotRequired[str]
+    middle_name: NotRequired[str | None]
+    last_name: NotRequired[str]
+
 class UpsertOutcome(TypedDict):
     external_id: str | None
     id: int
@@ -463,27 +409,44 @@ class DeleteOutcome(TypedDict):
     id: int
     result: str
 
-class AttendanceListResponse(TypedDict):
-    data: list[AttendanceListRow]
-    links: PageLinks
-    meta: PageMeta
-
-class AttendanceListRow(TypedDict):
+class Employee(TypedDict):
     id: int
-    user_id: int
-    location_id: int | None
-    datetime: str
-    status: str
-    source: str
-    latitude: float | None
-    longitude: float | None
-    address: str | None
-    comment: str | None
-    user: NotRequired[EmployeeShort]
-    location: NotRequired[AttendanceListRowLocation | None]
-    attachments: NotRequired[list[AttendanceListRowAttachment]]
+    external_id: str | None
+    code: str | None
+    first_name: str
+    middle_name: str | None
+    last_name: str
+    email: str
+    phone: str | None
+    extra_phone: str | None
+    role: str | None
+    gender: str
+    national_id: str
+    tax_id: str | None
+    insurance_id: str | None
+    employment: str
+    locale: str
+    timezone: str
+    date_birth: str
+    date_hire: str
+    date_leave: str | None
+    photo: str | None
+    created_at: str
+    updated_at: str
+    dismissed_at: str | None
+    location: NotRequired[Location | None]
+    locations: NotRequired[list[Location]]
+    department: NotRequired[Department | None]
+    position: NotRequired[Position | None]
+    user_filters: NotRequired[list[UserFilter]]
+    dismissal: NotRequired[EmployeeDismissal | None]
+    meta: NotRequired[EmployeeMeta | None]
+    permission_template: NotRequired[PermissionTemplate | None]
+    managed_locations: NotRequired[list[Location]]
+    managed_departments: NotRequired[list[Department]]
+    managed_user_filters: NotRequired[list[UserFilter]]
 
-class AttendanceListRowLocation(TypedDict):
+class Location(TypedDict):
     id: int
     external_id: str | None
     code: str | None
@@ -494,8 +457,85 @@ class AttendanceListRowLocation(TypedDict):
     radius: int
     created_at: str
     updated_at: str
+    managers: NotRequired[list[EmployeeShort]]
 
-class AttendanceListRowAttachment(TypedDict):
+class Department(TypedDict):
+    id: int
+    external_id: str | None
+    title: str
+    description: str | None
+    created_at: str
+    updated_at: str
+    managers: NotRequired[list[EmployeeShort]]
+
+class Position(TypedDict):
+    id: int
+    external_id: str | None
+    title: str
+    description: str | None
+    created_at: str
+    updated_at: str
+
+class UserFilter(TypedDict):
+    id: int
+    external_id: str | None
+    title: str
+    description: str | None
+    created_at: str
+    updated_at: str
+    managers: NotRequired[list[EmployeeShort]]
+
+class EmployeeDismissal(TypedDict):
+    id: int
+    title: str
+
+class EmployeeMeta(TypedDict):
+    birth_place: str
+    marital_status: str
+    religion: str | None
+    blood_type: str | None
+    children: int | None
+    contact_name: str | None
+    relationship: str | None
+    phone: str | None
+    domicile_address: str | None
+    domicile_city: str | None
+    domicile_province: str | None
+    domicile_district: str | None
+    domicile_postal_code: str | None
+    document_address: str | None
+    document_city: str | None
+    document_province: str | None
+    document_district: str | None
+    document_postal_code: str | None
+    education_level: str | None
+    education_institution: str | None
+    education_major: str | None
+    graduation_year: int | None
+    education_gpa: float | None
+    full_name: str | None
+    alias_name: str | None
+    local_name: str | None
+    nationality: str | None
+    marriage_date: str | None
+    retire_age: int | None
+    retire_date: str | None
+    ethnic_origin: str | None
+    contract_number: str | None
+    health_insurance_id: str | None
+    gov_savings_id: str | None
+    gov_savings_acc: str | None
+
+class PermissionTemplate(TypedDict):
+    id: int
+    title: str
+    description: str | None
+    role: str | None
+    is_default: bool
+    created_at: str
+    updated_at: str
+
+class Attachment(TypedDict):
     id: int
     name: str
     description: str | None
@@ -503,40 +543,94 @@ class AttendanceListRowAttachment(TypedDict):
     url: str
     created_at: str
 
-class AttendanceRecordResponse(TypedDict):
-    data: list[AttendanceRecordRow]
-
-class AttendanceRecordRow(TypedDict):
-    user_id: int
-    datetime: str
-    status: str
+class EntityRef(TypedDict):
     id: int
-    result: str
+    external_id: str | None
+    title: str
 
-class AttendanceRecordBody(TypedDict):
-    # The marks to record, up to 100 a call.
-    attendance: list[AttendanceRecordAttendanceItem]
-
-class AttendanceRecordAttendanceItem(TypedDict):
-    # The employee this belongs to, by the id this API issued.
+class Document(TypedDict):
+    id: int
+    external_id: str | None
     user_id: int
-    # Where the mark was made, by id.
-    location_id: NotRequired[int | None]
-    # The shift this mark belongs to, by id, where you know which one it is.
-    shift_id: NotRequired[int | None]
-    # What the mark is: coming in, going out, or going on a break.
-    status: AttendanceStatus
-    # When it happened, as `2026-08-01T09:00:00+05:00`. The offset is part of it rather than
-    # optional. Not in the future, and at most 24 hours late.
-    datetime: str
-    # A note carried alongside, for people to read.
-    comment: NotRequired[str | None]
+    author_id: int
+    party: str
+    type: str
+    name: str
+    contract_number: str | None
+    employment_type: str | None
+    start_date: str | None
+    end_date: str | None
+    expiration_date: str | None
+    parent_document_id: int | None
+    signature: DocumentSignature
+    revoked_at: str | None
+    created_at: str
+    updated_at: str
+    attachments: NotRequired[list[Attachment]]
+    signers: NotRequired[list[DocumentSigner]]
+    labor_contract: NotRequired[LaborContract | None]
 
-class ChecklistsListResponse(TypedDict):
-    data: list[ChecklistsListRow]
-    meta: ChecklistsListMeta
+class DocumentSignature(TypedDict):
+    state: str
+    completed_at: str | None
 
-class ChecklistsListRow(TypedDict):
+class DocumentSigner(TypedDict):
+    type: str
+    status: str
+    signed_at: str | None
+    signed_via: str | None
+    party_id: int
+    party_type: str
+
+class LaborContract(TypedDict):
+    id: int
+    external_contract_id: str
+    iin: str
+    contract_number: str | None
+    contract_date: str | None
+    begin_date: str | None
+    end_date: str | None
+    termination_date: str | None
+    established_post: str
+    has_contract_file: bool
+
+class Task(TypedDict):
+    id: int
+    external_id: str | None
+    title: str
+    description: str | None
+    status: str
+    active: bool
+    priority: int
+    user_id: int | None
+    author_id: int | None
+    category_id: int | None
+    location_id: int | None
+    department_id: int | None
+    position_id: int | None
+    due_date: str
+    time_start: str
+    time_end: str
+    timezone: str
+    kpi_plan: float
+    kpi_fact: float
+    time_worked: int
+    started_at: str | None
+    finished_at: str | None
+    created_at: str
+    updated_at: str
+    items: NotRequired[list[TaskItem]]
+    managers: NotRequired[list[EmployeeShort]]
+    user: NotRequired[EmployeeShort | None]
+    author: NotRequired[EmployeeShort | None]
+
+class TaskItem(TypedDict):
+    id: int
+    title: str
+    order: int
+    is_completed: bool
+
+class Checklist(TypedDict):
     id: int
     external_id: str | None
     title: str
@@ -568,15 +662,15 @@ class ChecklistsListRow(TypedDict):
     completed_at: str | None
     created_at: str
     updated_at: str
-    items: NotRequired[list[ChecklistsListRowItem]]
-    managers: NotRequired[list[ChecklistsListRowManager]]
+    items: NotRequired[list[ChecklistItem]]
+    managers: NotRequired[list[ChecklistManager]]
     users: NotRequired[list[EmployeeShort]]
-    issues: NotRequired[list[ChecklistsListRowIssue]]
-    comments: NotRequired[list[ChecklistsListRowComment]]
-    attachments: NotRequired[list[ChecklistsListRowItemAttachment]]
-    author: NotRequired[ChecklistsListRowItemUser | None]
+    issues: NotRequired[list[ChecklistIssue]]
+    comments: NotRequired[list[ChecklistComment]]
+    attachments: NotRequired[list[Attachment]]
+    author: NotRequired[EmployeeShort | None]
 
-class ChecklistsListRowItem(TypedDict):
+class ChecklistItem(TypedDict):
     id: int
     section: str | None
     title: str
@@ -593,30 +687,14 @@ class ChecklistsListRowItem(TypedDict):
     score: int
     is_completed: bool
     completed_at: str | None
-    user: ChecklistsListRowItemUser | None
+    user: EmployeeShort | None
     latitude: float | None
     longitude: float | None
     has_issue: bool
     issue: str | None
-    attachments: list[ChecklistsListRowItemAttachment]
+    attachments: list[Attachment]
 
-class ChecklistsListRowItemUser(TypedDict):
-    id: int
-    external_id: str | None
-    code: str | None
-    first_name: str
-    middle_name: str | None
-    last_name: str
-
-class ChecklistsListRowItemAttachment(TypedDict):
-    id: int
-    name: str
-    description: str | None
-    format: str
-    url: str
-    created_at: str
-
-class ChecklistsListRowManager(TypedDict):
+class ChecklistManager(TypedDict):
     id: int
     external_id: str | None
     code: str | None
@@ -626,7 +704,7 @@ class ChecklistsListRowManager(TypedDict):
     status: str
     updated_at: str
 
-class ChecklistsListRowIssue(TypedDict):
+class ChecklistIssue(TypedDict):
     id: int
     item_id: int
     stage: str
@@ -642,17 +720,187 @@ class ChecklistsListRowIssue(TypedDict):
     verified_by: int | None
     created_at: str
 
-class ChecklistsListRowComment(TypedDict):
+class ChecklistComment(TypedDict):
     id: int
     parent_id: int | None
-    user: ChecklistsListRowItemUser | None
+    user: EmployeeShort | None
     text: str
     created_at: str
 
-class ChecklistsListMeta(TypedDict):
-    per_page: int
-    next_cursor: str | None
-    prev_cursor: str | None
+class Schedule(TypedDict):
+    id: int
+    type: str
+    leave_type: str | None
+    is_split: bool
+    dates: list[str]
+    timezone: str | None
+    start: str | None
+    end: str | None
+    time_planned: int
+    break_time: int
+    grace_start: int
+    grace_end: int
+    location_id: int | None
+    department_id: int | None
+    position_id: int | None
+    shifts: list[ScheduleShift]
+    users: list[ScheduleUser]
+
+class ScheduleShift(TypedDict):
+    id: int
+    start: str
+    end: str
+    time_planned: int
+    location_id: int | None
+    department_id: int | None
+    position_id: int | None
+
+class ScheduleUser(TypedDict):
+    id: int
+    external_id: str | None
+
+class SingleAdjustment(TypedDict):
+    id: int
+    user: SingleAdjustmentUser
+    type: str
+    title: str | None
+    amount: float | None
+    date: str
+    created_at: str
+
+class SingleAdjustmentUser(TypedDict):
+    id: int
+    external_id: str | None
+
+class PayslipLine(TypedDict):
+    title: str
+    type: str
+    value: float
+    pre_tax: bool
+    comment: str | None
+
+class WebhookEndpoint(TypedDict):
+    id: int
+    title: str | None
+    url: str
+    contact_email: str | None
+    secret: str
+    events: list[str]
+    auth: WebhookEndpointAuth
+    active: bool
+    health: WebhookHealth
+
+class WebhookEndpointAuth(TypedDict):
+    type: str
+    username: str | None
+
+class WebhookHealth(TypedDict):
+    consecutive_failures: int
+    last_success_at: str | None
+    last_failure_at: str | None
+    last_failure_status: int | None
+    disabled_at: str | None
+    disabled_reason: str | None
+
+class WebhookDelivery(TypedDict):
+    id: int
+    webhook_id: int | None
+    event: str
+    state: str
+    attempts: int
+    response_status: int | None
+    failure_reason: str | None
+    occurred_at: str
+    next_attempt_at: str | None
+    processed_at: str | None
+    payload: NotRequired[WebhookDeliveryPayload]
+
+class WebhookDeliveryPayload(TypedDict):
+    id: int
+
+class UserRequest(TypedDict):
+    id: str
+    type: str
+    subtype: str | None
+    status: str
+    user_id: int | None
+    author_id: int | None
+    period: UserRequestPeriod
+    comment: str | None
+    amount: float | None
+    currency: str | None
+    created_at: str
+    updated_at: str
+    content: NotRequired[UserRequestContent]
+    user: NotRequired[EmployeeShort | None]
+    author: NotRequired[EmployeeShort | None]
+
+class UserRequestPeriod(TypedDict):
+    date_start: str | None
+    date_end: str | None
+
+class UserRequestContent(TypedDict):
+    type: str
+    clockins: NotRequired[list[UserRequestContentClockin]]
+    amount: NotRequired[float | None]
+    currency_id: NotRequired[int]
+
+class UserRequestContentClockin(TypedDict):
+    status: str
+    datetime: str
+
+class AttendanceListResponse(TypedDict):
+    data: list[AttendanceListRow]
+    links: PageLinks
+    meta: PageMeta
+
+class AttendanceListRow(TypedDict):
+    id: int
+    user_id: int
+    location_id: int | None
+    datetime: str
+    status: str
+    source: str
+    latitude: float | None
+    longitude: float | None
+    address: str | None
+    comment: str | None
+    user: NotRequired[EmployeeShort]
+    location: NotRequired[Location | None]
+    attachments: NotRequired[list[Attachment]]
+
+class AttendanceRecordResponse(TypedDict):
+    data: list[AttendanceRecordRow]
+
+class AttendanceRecordRow(TypedDict):
+    user_id: int
+    datetime: str
+    status: str
+    id: int
+    result: str
+
+class AttendanceRecordBody(TypedDict):
+    # The marks to record, up to 100 a call.
+    attendance: list[AttendanceRecordAttendanceItem]
+
+class AttendanceRecordAttendanceItem(TypedDict):
+    # The employee this belongs to, by the id this API issued.
+    user_id: int
+    # Where the mark was made, by id.
+    location_id: NotRequired[int | None]
+    # The shift this mark belongs to, by id, where you know which one it is.
+    shift_id: NotRequired[int | None]
+    # What the mark is: coming in, going out, or going on a break.
+    status: AttendanceStatus
+    # When it happened, as `2026-08-01T09:00:00+05:00`. The offset is part of it rather than
+    # optional. Not in the future, and at most 24 hours late.
+    datetime: str
+    # A note carried alongside, for people to read.
+    comment: NotRequired[str | None]
+
+class ChecklistsListResponse(TypedDict):
+    data: list[Checklist]
+    meta: PageMeta
 
 class ChecklistsCreateResponse(TypedDict):
     data: list[UpsertOutcome]
@@ -743,137 +991,15 @@ class ChecklistsCreateChecklistItem(TypedDict):
     max_number: NotRequired[int | None]
 
 class ChecklistsGetResponse(TypedDict):
-    data: ChecklistsGetData
-
-class ChecklistsGetData(TypedDict):
-    id: int
-    external_id: str | None
-    title: str
-    description: str | None
-    type: str
-    status: str
-    priority: str
-    min_score: int | None
-    score_percent: int
-    template_id: int | None
-    author_id: int | None
-    locations: list[int]
-    departments: list[int]
-    positions: list[int]
-    user_filters: list[int]
-    date_start: str | None
-    date_end: str | None
-    time_start: str | None
-    time_end: str | None
-    timezone: str | None
-    time_notify: str | None
-    req_approve: bool
-    req_notify: bool
-    geofence: bool
-    gallery: bool
-    is_keep_status: bool
-    time_worked: int
-    started_at: str | None
-    completed_at: str | None
-    created_at: str
-    updated_at: str
-    items: NotRequired[list[ChecklistsGetDataItem]]
-    managers: NotRequired[list[ChecklistsGetDataManager]]
-    users: NotRequired[list[EmployeeShort]]
-    issues: NotRequired[list[ChecklistsGetDataIssue]]
-    comments: NotRequired[list[ChecklistsGetDataComment]]
-    attachments: NotRequired[list[ChecklistsGetDataItemAttachment]]
-    author: NotRequired[ChecklistsGetDataItemUser | None]
-
-class ChecklistsGetDataItem(TypedDict):
-    id: int
-    section: str | None
-    title: str
-    type: str
-    is_required: bool
-    photos: int
-    geofence: bool
-    time_start: str | None
-    time_end: str | None
-    min_number: int | None
-    max_number: int | None
-    value: bool | int | str | None
-    note: str | None
-    score: int
-    is_completed: bool
-    completed_at: str | None
-    user: ChecklistsGetDataItemUser | None
-    latitude: float | None
-    longitude: float | None
-    has_issue: bool
-    issue: str | None
-    attachments: list[ChecklistsGetDataItemAttachment]
-
-class ChecklistsGetDataItemUser(TypedDict):
-    id: int
-    external_id: str | None
-    code: str | None
-    first_name: str
-    middle_name: str | None
-    last_name: str
-
-class ChecklistsGetDataItemAttachment(TypedDict):
-    id: int
-    name: str
-    description: str | None
-    format: str
-    url: str
-    created_at: str
-
-class ChecklistsGetDataManager(TypedDict):
-    id: int
-    external_id: str | None
-    code: str | None
-    first_name: str
-    middle_name: str | None
-    last_name: str
-    status: str
-    updated_at: str
-
-class ChecklistsGetDataIssue(TypedDict):
-    id: int
-    item_id: int
-    stage: str
-    severity: str
-    description: str | None
-    reporter_id: int | None
-    assignee_id: int | None
-    due_date: str | None
-    resolved_note: str | None
-    resolved_at: str | None
-    resolved_by: int | None
-    verified_at: str | None
-    verified_by: int | None
-    created_at: str
-
-class ChecklistsGetDataComment(TypedDict):
-    id: int
-    parent_id: int | None
-    user: ChecklistsGetDataItemUser | None
-    text: str
-    created_at: str
+    data: Checklist
 
 class ChecklistsDeleteResponse(TypedDict):
     data: DeleteOutcome
 
 class DepartmentsListResponse(TypedDict):
-    data: list[DepartmentsListRow]
+    data: list[Department]
     links: PageLinks
     meta: PageMeta
-
-class DepartmentsListRow(TypedDict):
-    id: int
-    external_id: str | None
-    title: str
-    description: str | None
-    created_at: str
-    updated_at: str
-    managers: NotRequired[list[EmployeeShort]]
 
 class DepartmentsUpsertResponse(TypedDict):
     data: list[UpsertOutcome]
@@ -893,78 +1019,15 @@ class DepartmentsUpsertItem(TypedDict):
     description: NotRequired[str | None]
 
 class DepartmentsGetResponse(TypedDict):
-    data: DepartmentsGetData
-
-class DepartmentsGetData(TypedDict):
-    id: int
-    external_id: str | None
-    title: str
-    description: str | None
-    created_at: str
-    updated_at: str
-    managers: NotRequired[list[EmployeeShort]]
+    data: Department
 
 class DepartmentsDeleteResponse(TypedDict):
     data: DeleteOutcome
 
 class DocumentsListResponse(TypedDict):
-    data: list[DocumentsListRow]
+    data: list[Document]
     links: PageLinks
     meta: PageMeta
-
-class DocumentsListRow(TypedDict):
-    id: int
-    external_id: str | None
-    user_id: int
-    author_id: int
-    party: str
-    type: str
-    name: str
-    contract_number: str | None
-    employment_type: str | None
-    start_date: str | None
-    end_date: str | None
-    expiration_date: str | None
-    parent_document_id: int | None
-    signature: DocumentsListRowSignature
-    revoked_at: str | None
-    created_at: str
-    updated_at: str
-    attachments: NotRequired[list[DocumentsListRowAttachment]]
-    signers: NotRequired[list[DocumentsListRowSigner]]
-    labor_contract: NotRequired[DocumentsListRowLaborContract | None]
-
-class DocumentsListRowSignature(TypedDict):
-    state: str
-    completed_at: str | None
-
-class DocumentsListRowAttachment(TypedDict):
-    id: int
-    name: str
-    description: str | None
-    format: str
-    url: str
-    created_at: str
-
-class DocumentsListRowSigner(TypedDict):
-    type: str
-    status: str
-    signed_at: str | None
-    signed_via: str | None
-    party_id: int
-    party_type: str
-
-class DocumentsListRowLaborContract(TypedDict):
-    id: int
-    external_contract_id: str
-    iin: str
-    contract_number: str | None
-    contract_date: str | None
-    begin_date: str | None
-    end_date: str | None
-    termination_date: str | None
-    established_post: str
-    has_contract_file: bool
 
 class DocumentsUpsertResponse(TypedDict):
     data: list[UpsertOutcome]
@@ -1000,61 +1063,7 @@ class DocumentsUpsertDocument(TypedDict):
     file_id: NotRequired[int | None]
 
 class DocumentsGetResponse(TypedDict):
-    data: DocumentsGetData
-
-class DocumentsGetData(TypedDict):
-    id: int
-    external_id: str | None
-    user_id: int
-    author_id: int
-    party: str
-    type: str
-    name: str
-    contract_number: str | None
-    employment_type: str | None
-    start_date: str | None
-    end_date: str | None
-    expiration_date: str | None
-    parent_document_id: int | None
-    signature: DocumentsGetDataSignature
-    revoked_at: str | None
-    created_at: str
-    updated_at: str
-    attachments: NotRequired[list[DocumentsGetDataAttachment]]
-    signers: NotRequired[list[DocumentsGetDataSigner]]
-    labor_contract: NotRequired[DocumentsGetDataLaborContract | None]
-
-class DocumentsGetDataSignature(TypedDict):
-    state: str
-    completed_at: str | None
-
-class DocumentsGetDataAttachment(TypedDict):
-    id: int
-    name: str
-    description: str | None
-    format: str
-    url: str
-    created_at: str
-
-class DocumentsGetDataSigner(TypedDict):
-    type: str
-    status: str
-    signed_at: str | None
-    signed_via: str | None
-    party_id: int
-    party_type: str
-
-class DocumentsGetDataLaborContract(TypedDict):
-    id: int
-    external_contract_id: str
-    iin: str
-    contract_number: str | None
-    contract_date: str | None
-    begin_date: str | None
-    end_date: str | None
-    termination_date: str | None
-    established_post: str
-    has_contract_file: bool
+    data: Document
 
 class DocumentsDeleteResponse(TypedDict):
     data: DeleteOutcome
@@ -1070,22 +1079,9 @@ class FilesUploadData(TypedDict):
     created_at: str
 
 class LocationsListResponse(TypedDict):
-    data: list[LocationsListRow]
+    data: list[Location]
     links: PageLinks
     meta: PageMeta
-
-class LocationsListRow(TypedDict):
-    id: int
-    external_id: str | None
-    code: str | None
-    title: str
-    description: str | None
-    latitude: float | None
-    longitude: float | None
-    radius: int
-    created_at: str
-    updated_at: str
-    managers: NotRequired[list[EmployeeShort]]
 
 class LocationsUpsertResponse(TypedDict):
     data: list[UpsertOutcome]
@@ -1114,20 +1110,7 @@ class LocationsUpsertItem(TypedDict):
     radius: NotRequired[int]
 
 class LocationsGetResponse(TypedDict):
-    data: LocationsGetData
-
-class LocationsGetData(TypedDict):
-    id: int
-    external_id: str | None
-    code: str | None
-    title: str
-    description: str | None
-    latitude: float | None
-    longitude: float | None
-    radius: int
-    created_at: str
-    updated_at: str
-    managers: NotRequired[list[EmployeeShort]]
+    data: Location
 
 class LocationsDeleteResponse(TypedDict):
     data: DeleteOutcome
@@ -1141,7 +1124,7 @@ class MeData(TypedDict):
 
 class PayrollPayslipsListResponse(TypedDict):
     data: list[PayrollPayslipsListRow]
-    meta: PayrollPayslipsListMeta
+    meta: PageMeta
 
 class PayrollPayslipsListRow(TypedDict):
     id: int
@@ -1151,12 +1134,12 @@ class PayrollPayslipsListRow(TypedDict):
     status: str
     currency: str | None
     take_home: float
-    ctc: int
+    ctc: float
     salary: PayrollPayslipsListRowSalary
-    additions: list[PayrollPayslipsListRowAddition]
-    deductions: list[PayrollPayslipsListRowDeduction]
-    allowances: list[PayrollPayslipsListRowAddition]
-    loan_repaid: int
+    additions: list[PayslipLine]
+    deductions: list[PayslipLine]
+    allowances: list[PayslipLine]
+    loan_repaid: float
     updated_at: str
 
 class PayrollPayslipsListRowUser(TypedDict):
@@ -1171,58 +1154,13 @@ class PayrollPayslipsListRowSalary(TypedDict):
     work_days: int | None
     worked_days: int | None
 
-class PayrollPayslipsListRowAddition(TypedDict):
-    title: str
-    type: str
-    value: int
-    pre_tax: bool
-    comment: str | None
-
-class PayrollPayslipsListRowDeduction(TypedDict):
-    title: str
-    type: str
-    value: float
-    pre_tax: bool
-    comment: str | None
-
-class PayrollPayslipsListMeta(TypedDict):
-    per_page: int
-    next_cursor: str | None
-    prev_cursor: str | None
-
 class PayrollSingleAdjustmentsListResponse(TypedDict):
-    data: list[PayrollSingleAdjustmentsListRow]
+    data: list[SingleAdjustment]
     links: PageLinks
     meta: PageMeta
 
-class PayrollSingleAdjustmentsListRow(TypedDict):
-    id: int
-    user: PayrollSingleAdjustmentsListRowUser
-    type: str
-    title: str | None
-    amount: float | None
-    date: str
-    created_at: str
-
-class PayrollSingleAdjustmentsListRowUser(TypedDict):
-    id: int
-    external_id: str | None
-
 class PayrollSingleAdjustmentsCreateResponse(TypedDict):
-    data: list[PayrollSingleAdjustmentsCreateRow]
-
-class PayrollSingleAdjustmentsCreateRow(TypedDict):
-    id: int
-    user: PayrollSingleAdjustmentsCreateRowUser
-    type: str
-    title: str | None
-    amount: float | None
-    date: str
-    created_at: str
-
-class PayrollSingleAdjustmentsCreateRowUser(TypedDict):
-    id: int
-    external_id: str | None
+    data: list[SingleAdjustment]
 
 class PayrollSingleAdjustmentsCreateBody(TypedDict):
     # The adjustments to file, up to 100 a call.
@@ -1245,43 +1183,17 @@ class PayrollSingleAdjustmentsDeleteResponse(TypedDict):
     data: DeleteOutcome
 
 class PermissionTemplatesListResponse(TypedDict):
-    data: list[PermissionTemplatesListRow]
+    data: list[PermissionTemplate]
     links: PageLinks
     meta: PageMeta
-
-class PermissionTemplatesListRow(TypedDict):
-    id: int
-    title: str
-    description: str | None
-    role: str | None
-    is_default: bool
-    created_at: str
-    updated_at: str
 
 class PermissionTemplatesGetResponse(TypedDict):
-    data: PermissionTemplatesGetData
-
-class PermissionTemplatesGetData(TypedDict):
-    id: int
-    title: str
-    description: str | None
-    role: str | None
-    is_default: bool
-    created_at: str
-    updated_at: str
+    data: PermissionTemplate
 
 class PositionsListResponse(TypedDict):
-    data: list[PositionsListRow]
+    data: list[Position]
     links: PageLinks
     meta: PageMeta
-
-class PositionsListRow(TypedDict):
-    id: int
-    external_id: str | None
-    title: str
-    description: str | None
-    created_at: str
-    updated_at: str
 
 class PositionsUpsertResponse(TypedDict):
     data: list[UpsertOutcome]
@@ -1301,148 +1213,27 @@ class PositionsUpsertItem(TypedDict):
     description: NotRequired[str | None]
 
 class PositionsGetResponse(TypedDict):
-    data: PositionsGetData
-
-class PositionsGetData(TypedDict):
-    id: int
-    external_id: str | None
-    title: str
-    description: str | None
-    created_at: str
-    updated_at: str
+    data: Position
 
 class PositionsDeleteResponse(TypedDict):
     data: DeleteOutcome
 
 class SchedulesCreateResponse(TypedDict):
-    data: list[SchedulesCreateRow]
-
-class SchedulesCreateRow(TypedDict):
-    id: int
-    type: str
-    leave_type: str | None
-    is_split: bool
-    dates: list[str]
-    timezone: str | None
-    start: str | None
-    end: str | None
-    time_planned: int
-    break_time: int
-    grace_start: int
-    grace_end: int
-    location_id: int | None
-    department_id: int | None
-    position_id: int | None
-    shifts: list[SchedulesCreateRowShift]
-    users: list[SchedulesCreateRowUser]
-
-class SchedulesCreateRowShift(TypedDict):
-    id: int
-    start: str
-    end: str
-    time_planned: int
-    location_id: int | None
-    department_id: int | None
-    position_id: int | None
-
-class SchedulesCreateRowUser(TypedDict):
-    id: int
-    external_id: str | None
+    data: list[Schedule]
 
 class SchedulesCreateBody(TypedDict):
     # The days to write, up to 25 a call. Each is one of three shapes, and `type` says which.
     schedules: list[WorkSchedule | FreeSchedule | LeaveSchedule]
 
 class SchedulesGetResponse(TypedDict):
-    data: SchedulesGetData
-
-class SchedulesGetData(TypedDict):
-    id: int
-    type: str
-    leave_type: str | None
-    is_split: bool
-    dates: list[str]
-    timezone: str
-    start: str
-    end: str
-    time_planned: int
-    break_time: int
-    grace_start: int
-    grace_end: int
-    location_id: int | None
-    department_id: int | None
-    position_id: int | None
-    shifts: list[SchedulesGetDataShift]
-    users: list[SchedulesGetDataUser]
-
-class SchedulesGetDataShift(TypedDict):
-    id: int
-    start: str
-    end: str
-    time_planned: int
-    location_id: int | None
-    department_id: int | None
-    position_id: int | None
-
-class SchedulesGetDataUser(TypedDict):
-    id: int
-    external_id: str | None
+    data: Schedule
 
 class SchedulesDeleteResponse(TypedDict):
     data: DeleteOutcome
 
 class TasksListResponse(TypedDict):
-    data: list[TasksListRow]
-    meta: TasksListMeta
-
-class TasksListRow(TypedDict):
-    id: int
-    external_id: str | None
-    title: str
-    description: str | None
-    status: str
-    active: bool
-    priority: int
-    user_id: int | None
-    author_id: int | None
-    category_id: int | None
-    location_id: int | None
-    department_id: int | None
-    position_id: int | None
-    due_date: str
-    time_start: str
-    time_end: str
-    timezone: str
-    kpi_plan: int
-    kpi_fact: int
-    time_worked: int
-    started_at: str | None
-    finished_at: str | None
-    created_at: str
-    updated_at: str
-    items: NotRequired[list[TasksListRowItem]]
-    managers: NotRequired[list[EmployeeShort]]
-    user: NotRequired[TasksListRowUser | None]
-    author: NotRequired[TasksListRowUser | None]
-
-class TasksListRowItem(TypedDict):
-    id: int
-    title: str
-    order: int
-    is_completed: bool
-
-class TasksListRowUser(TypedDict):
-    id: int
-    external_id: str | None
-    code: str | None
-    first_name: str
-    middle_name: str | None
-    last_name: str
-
-class TasksListMeta(TypedDict):
-    per_page: int
-    next_cursor: str | None
-    prev_cursor: str | None
+    data: list[Task]
+    meta: PageMeta
 
 class TasksUpsertResponse(TypedDict):
     data: list[UpsertOutcome]
@@ -1496,51 +1287,7 @@ class TasksUpsertTaskItem(TypedDict):
     order: NotRequired[int | None]
 
 class TasksGetResponse(TypedDict):
-    data: TasksGetData
-
-class TasksGetData(TypedDict):
-    id: int
-    external_id: str | None
-    title: str
-    description: str | None
-    status: str
-    active: bool
-    priority: int
-    user_id: int | None
-    author_id: int | None
-    category_id: int | None
-    location_id: int | None
-    department_id: int | None
-    position_id: int | None
-    due_date: str
-    time_start: str
-    time_end: str
-    timezone: str
-    kpi_plan: int
-    kpi_fact: int
-    time_worked: int
-    started_at: str | None
-    finished_at: str | None
-    created_at: str
-    updated_at: str
-    items: NotRequired[list[TasksGetDataItem]]
-    managers: NotRequired[list[EmployeeShort]]
-    user: NotRequired[TasksGetDataUser | None]
-    author: NotRequired[TasksGetDataUser | None]
-
-class TasksGetDataItem(TypedDict):
-    id: int
-    title: str
-    order: int
-    is_completed: bool
-
-class TasksGetDataUser(TypedDict):
-    id: int
-    external_id: str | None
-    code: str | None
-    first_name: str
-    middle_name: str | None
-    last_name: str
+    data: Task
 
 class TimesheetsListResponse(TypedDict):
     data: list[TimesheetsListRow]
@@ -1548,18 +1295,10 @@ class TimesheetsListResponse(TypedDict):
 
 class TimesheetsListRow(TypedDict):
     date: str
-    user: TimesheetsListRowUser
+    user: EmployeeIdentity
     planned: TimesheetsListRowPlanned | None
     actual: NotRequired[TimesheetsListRowActual]
     variance: NotRequired[TimesheetsListRowVariance]
-
-class TimesheetsListRowUser(TypedDict):
-    id: int
-    external_id: str | None
-    code: NotRequired[str | None]
-    first_name: NotRequired[str]
-    middle_name: NotRequired[str | None]
-    last_name: NotRequired[str]
 
 class TimesheetsListRowPlanned(TypedDict):
     schedule_id: int
@@ -1577,9 +1316,9 @@ class TimesheetsListRowPlanned(TypedDict):
     location_id: int | None
     department_id: int | None
     position_id: int | None
-    location: NotRequired[TimesheetsListRowPlannedShiftLocation | None]
-    department: NotRequired[TimesheetsListRowPlannedShiftLocation | None]
-    position: NotRequired[TimesheetsListRowPlannedShiftLocation | None]
+    location: NotRequired[EntityRef | None]
+    department: NotRequired[EntityRef | None]
+    position: NotRequired[EntityRef | None]
 
 class TimesheetsListRowPlannedShift(TypedDict):
     id: int
@@ -1590,14 +1329,9 @@ class TimesheetsListRowPlannedShift(TypedDict):
     location_id: int | None
     department_id: int | None
     position_id: int | None
-    location: NotRequired[TimesheetsListRowPlannedShiftLocation | None]
-    department: NotRequired[TimesheetsListRowPlannedShiftLocation | None]
-    position: NotRequired[TimesheetsListRowPlannedShiftLocation | None]
-
-class TimesheetsListRowPlannedShiftLocation(TypedDict):
-    id: int
-    external_id: str | None
-    title: str
+    location: NotRequired[EntityRef | None]
+    department: NotRequired[EntityRef | None]
+    position: NotRequired[EntityRef | None]
 
 TimesheetsListRowActual = TypedDict("TimesheetsListRowActual", {"in": "str | None", "out": "str | None", "time_worked": "int", "time_break": "int", "time_worked_day_off": "int", "time_night": "int", "shifts": "list[TimesheetsListRowActualShift]"})
 
@@ -1615,18 +1349,9 @@ class TimesheetsListMeta(TypedDict):
     prev_cursor: str | None
 
 class UserFiltersListResponse(TypedDict):
-    data: list[UserFiltersListRow]
+    data: list[UserFilter]
     links: PageLinks
     meta: PageMeta
-
-class UserFiltersListRow(TypedDict):
-    id: int
-    external_id: str | None
-    title: str
-    description: str | None
-    created_at: str
-    updated_at: str
-    managers: NotRequired[list[EmployeeShort]]
 
 class UserFiltersUpsertResponse(TypedDict):
     data: list[UpsertOutcome]
@@ -1646,205 +1371,23 @@ class UserFiltersUpsertItem(TypedDict):
     description: NotRequired[str | None]
 
 class UserFiltersGetResponse(TypedDict):
-    data: UserFiltersGetData
-
-class UserFiltersGetData(TypedDict):
-    id: int
-    external_id: str | None
-    title: str
-    description: str | None
-    created_at: str
-    updated_at: str
-    managers: NotRequired[list[EmployeeShort]]
+    data: UserFilter
 
 class UserFiltersDeleteResponse(TypedDict):
     data: DeleteOutcome
 
 class UserRequestsListResponse(TypedDict):
-    data: list[UserRequestsListRow]
+    data: list[UserRequest]
     links: PageLinks
     meta: PageMeta
-
-class UserRequestsListRow(TypedDict):
-    id: str
-    type: str
-    subtype: str | None
-    status: str
-    user_id: int | None
-    author_id: int | None
-    period: UserRequestsListRowPeriod
-    comment: str | None
-    amount: float | None
-    currency: str | None
-    created_at: str
-    updated_at: str
-    user: NotRequired[UserRequestsListRowUser | None]
-    author: NotRequired[UserRequestsListRowUser | None]
-    content: NotRequired[UserRequestsListRowContent]
-
-class UserRequestsListRowPeriod(TypedDict):
-    date_start: str | None
-    date_end: str | None
-
-class UserRequestsListRowUser(TypedDict):
-    id: int
-    external_id: str | None
-    code: str | None
-    first_name: str
-    middle_name: str | None
-    last_name: str
-
-class UserRequestsListRowContent(TypedDict):
-    type: str
-    clockins: NotRequired[list[UserRequestsListRowContentClockin]]
-    amount: NotRequired[float | None]
-    currency_id: NotRequired[int]
-
-class UserRequestsListRowContentClockin(TypedDict):
-    status: str
-    datetime: str
 
 class UserRequestsGetResponse(TypedDict):
-    data: UserRequestsGetData
-
-class UserRequestsGetData(TypedDict):
-    id: str
-    type: str
-    subtype: str | None
-    status: str
-    user_id: int | None
-    author_id: int | None
-    period: UserRequestsGetDataPeriod
-    comment: str | None
-    amount: float | None
-    currency: str | None
-    created_at: str
-    updated_at: str
-    content: UserRequestsGetDataContent
-
-class UserRequestsGetDataPeriod(TypedDict):
-    date_start: str
-    date_end: str
-
-class UserRequestsGetDataContent(TypedDict):
-    type: str
-    clockins: list[UserRequestsGetDataContentClockin]
-
-class UserRequestsGetDataContentClockin(TypedDict):
-    status: str
-    datetime: str
+    data: UserRequest
 
 class UsersListResponse(TypedDict):
-    data: list[UsersListRow]
+    data: list[Employee]
     links: PageLinks
     meta: PageMeta
-
-class UsersListRow(TypedDict):
-    id: int
-    external_id: str | None
-    code: str | None
-    first_name: str
-    middle_name: str | None
-    last_name: str
-    email: str
-    phone: str | None
-    extra_phone: str | None
-    role: str | None
-    gender: str
-    national_id: str
-    tax_id: str | None
-    insurance_id: str | None
-    employment: str
-    locale: str
-    timezone: str
-    date_birth: str
-    date_hire: str
-    date_leave: str | None
-    photo: str | None
-    created_at: str
-    updated_at: str
-    dismissed_at: str | None
-    dismissal: NotRequired[UsersListRowDismissal | None]
-    meta: NotRequired[UsersListRowMeta | None]
-    location: NotRequired[UsersListRowLocation | None]
-    locations: NotRequired[list[UsersListRowLocation]]
-    department: NotRequired[UsersListRowDepartment | None]
-    position: NotRequired[UsersListRowDepartment | None]
-    user_filters: NotRequired[list[UsersListRowDepartment]]
-    permission_template: NotRequired[UsersListRowPermissionTemplate | None]
-    managed_locations: NotRequired[list[UsersListRowLocation]]
-    managed_departments: NotRequired[list[UsersListRowDepartment]]
-    managed_user_filters: NotRequired[list[UsersListRowDepartment]]
-
-class UsersListRowDismissal(TypedDict):
-    id: int
-    title: str
-
-class UsersListRowMeta(TypedDict):
-    birth_place: str
-    marital_status: str
-    religion: str | None
-    blood_type: str | None
-    children: int | None
-    contact_name: str | None
-    relationship: str | None
-    phone: str | None
-    domicile_address: str | None
-    domicile_city: str | None
-    domicile_province: str | None
-    domicile_district: str | None
-    domicile_postal_code: str | None
-    document_address: str | None
-    document_city: str | None
-    document_province: str | None
-    document_district: str | None
-    document_postal_code: str | None
-    education_level: str | None
-    education_institution: str | None
-    education_major: str | None
-    graduation_year: int | None
-    education_gpa: float | None
-    full_name: str | None
-    alias_name: str | None
-    local_name: str | None
-    nationality: str | None
-    marriage_date: str | None
-    retire_age: int | None
-    retire_date: str | None
-    ethnic_origin: str | None
-    contract_number: str | None
-    health_insurance_id: str | None
-    gov_savings_id: str | None
-    gov_savings_acc: str | None
-
-class UsersListRowLocation(TypedDict):
-    id: int
-    external_id: str | None
-    code: str | None
-    title: str
-    description: str | None
-    latitude: float | None
-    longitude: float | None
-    radius: int
-    created_at: str
-    updated_at: str
-
-class UsersListRowDepartment(TypedDict):
-    id: int
-    external_id: str | None
-    title: str
-    description: str | None
-    created_at: str
-    updated_at: str
-
-class UsersListRowPermissionTemplate(TypedDict):
-    id: int
-    title: str
-    description: str | None
-    role: str | None
-    is_default: bool
-    created_at: str
-    updated_at: str
 
 class UsersDismissResponse(TypedDict):
     data: list[UpsertOutcome]
@@ -1941,168 +1484,15 @@ class UsersUpsertUser(TypedDict):
     managed_user_filters: NotRequired[list[int] | None]
 
 class UsersGetResponse(TypedDict):
-    data: UsersGetData
-
-class UsersGetData(TypedDict):
-    id: int
-    external_id: str | None
-    code: str | None
-    first_name: str
-    middle_name: str | None
-    last_name: str
-    email: str
-    phone: str | None
-    extra_phone: str | None
-    role: str | None
-    gender: str
-    national_id: str
-    tax_id: str | None
-    insurance_id: str | None
-    employment: str
-    locale: str
-    timezone: str
-    date_birth: str
-    date_hire: str
-    date_leave: str | None
-    photo: str | None
-    created_at: str
-    updated_at: str
-    dismissed_at: str | None
-    location: NotRequired[UsersGetDataLocation | None]
-    locations: NotRequired[list[UsersGetDataLocation]]
-    department: NotRequired[UsersGetDataDepartment | None]
-    position: NotRequired[UsersGetDataDepartment | None]
-    user_filters: NotRequired[list[UsersGetDataDepartment]]
-    dismissal: NotRequired[UsersGetDataDismissal | None]
-    meta: NotRequired[UsersGetDataMeta | None]
-    permission_template: NotRequired[UsersGetDataPermissionTemplate | None]
-    managed_locations: NotRequired[list[UsersGetDataLocation]]
-    managed_departments: NotRequired[list[UsersGetDataDepartment]]
-    managed_user_filters: NotRequired[list[UsersGetDataDepartment]]
-
-class UsersGetDataLocation(TypedDict):
-    id: int
-    external_id: str | None
-    code: str | None
-    title: str
-    description: str | None
-    latitude: float | None
-    longitude: float | None
-    radius: int
-    created_at: str
-    updated_at: str
-
-class UsersGetDataDepartment(TypedDict):
-    id: int
-    external_id: str | None
-    title: str
-    description: str | None
-    created_at: str
-    updated_at: str
-
-class UsersGetDataDismissal(TypedDict):
-    id: int
-    title: str
-
-class UsersGetDataMeta(TypedDict):
-    birth_place: str
-    marital_status: str
-    religion: str | None
-    blood_type: str | None
-    children: int | None
-    contact_name: str | None
-    relationship: str | None
-    phone: str | None
-    domicile_address: str | None
-    domicile_city: str | None
-    domicile_province: str | None
-    domicile_district: str | None
-    domicile_postal_code: str | None
-    document_address: str | None
-    document_city: str | None
-    document_province: str | None
-    document_district: str | None
-    document_postal_code: str | None
-    education_level: str | None
-    education_institution: str | None
-    education_major: str | None
-    graduation_year: int | None
-    education_gpa: float | None
-    full_name: str | None
-    alias_name: str | None
-    local_name: str | None
-    nationality: str | None
-    marriage_date: str | None
-    retire_age: int | None
-    retire_date: str | None
-    ethnic_origin: str | None
-    contract_number: str | None
-    health_insurance_id: str | None
-    gov_savings_id: str | None
-    gov_savings_acc: str | None
-
-class UsersGetDataPermissionTemplate(TypedDict):
-    id: int
-    title: str
-    description: str | None
-    role: str | None
-    is_default: bool
-    created_at: str
-    updated_at: str
+    data: Employee
 
 class WebhooksListResponse(TypedDict):
-    data: list[WebhooksListRow]
+    data: list[WebhookEndpoint]
     links: PageLinks
     meta: PageMeta
 
-class WebhooksListRow(TypedDict):
-    id: int
-    title: str
-    url: str
-    contact_email: str
-    secret: str
-    events: list[str]
-    auth: WebhooksListRowAuth
-    active: bool
-    health: WebhooksListRowHealth
-
-class WebhooksListRowAuth(TypedDict):
-    type: str
-    username: str | None
-
-class WebhooksListRowHealth(TypedDict):
-    consecutive_failures: int
-    last_success_at: str | None
-    last_failure_at: str | None
-    last_failure_status: int | None
-    disabled_at: str | None
-    disabled_reason: str | None
-
 class WebhooksCreateResponse(TypedDict):
-    data: WebhooksCreateData
-
-class WebhooksCreateData(TypedDict):
-    id: int
-    title: str
-    url: str
-    contact_email: str
-    secret: str
-    events: list[str]
-    auth: WebhooksCreateDataAuth
-    active: bool
-    health: WebhooksCreateDataHealth
-
-class WebhooksCreateDataAuth(TypedDict):
-    type: str
-    username: str | None
-
-class WebhooksCreateDataHealth(TypedDict):
-    consecutive_failures: int
-    last_success_at: str | None
-    last_failure_at: str | None
-    last_failure_status: int | None
-    disabled_at: str | None
-    disabled_reason: str | None
+    data: WebhookEndpoint
 
 class WebhooksCreateBody(TypedDict):
     # What to call this endpoint, so a list of them reads.
@@ -2127,44 +1517,12 @@ class WebhooksCreateAuthBasic(TypedDict):
     password: NotRequired[str]
 
 class WebhooksDeliveriesListResponse(TypedDict):
-    data: list[WebhooksDeliveriesListRow]
+    data: list[WebhookDelivery]
     links: PageLinks
     meta: PageMeta
 
-class WebhooksDeliveriesListRow(TypedDict):
-    id: int
-    webhook_id: int
-    event: str
-    state: str
-    attempts: int
-    response_status: int
-    failure_reason: str | None
-    occurred_at: str
-    next_attempt_at: str | None
-    processed_at: str | None
-    payload: NotRequired[WebhooksDeliveriesListRowPayload]
-
-class WebhooksDeliveriesListRowPayload(TypedDict):
-    id: int
-
 class WebhooksDeliveriesGetResponse(TypedDict):
-    data: WebhooksDeliveriesGetData
-
-class WebhooksDeliveriesGetData(TypedDict):
-    id: int
-    webhook_id: int
-    event: str
-    state: str
-    attempts: int
-    response_status: int
-    failure_reason: str | None
-    occurred_at: str
-    next_attempt_at: str | None
-    processed_at: str
-    payload: WebhooksDeliveriesGetDataPayload
-
-class WebhooksDeliveriesGetDataPayload(TypedDict):
-    id: int
+    data: WebhookDelivery
 
 class WebhooksDeliveriesRedeliverResponse(TypedDict):
     data: DeleteOutcome
@@ -2173,56 +1531,10 @@ class WebhooksEventsListResponse(TypedDict):
     data: list[str]
 
 class WebhooksGetResponse(TypedDict):
-    data: WebhooksGetData
-
-class WebhooksGetData(TypedDict):
-    id: int
-    title: str
-    url: str
-    contact_email: str
-    secret: str
-    events: list[str]
-    auth: WebhooksGetDataAuth
-    active: bool
-    health: WebhooksGetDataHealth
-
-class WebhooksGetDataAuth(TypedDict):
-    type: str
-    username: str | None
-
-class WebhooksGetDataHealth(TypedDict):
-    consecutive_failures: int
-    last_success_at: str | None
-    last_failure_at: str | None
-    last_failure_status: int | None
-    disabled_at: str | None
-    disabled_reason: str | None
+    data: WebhookEndpoint
 
 class WebhooksUpdateResponse(TypedDict):
-    data: WebhooksUpdateData
-
-class WebhooksUpdateData(TypedDict):
-    id: int
-    title: str
-    url: str
-    contact_email: str
-    secret: str
-    events: list[str]
-    auth: WebhooksUpdateDataAuth
-    active: bool
-    health: WebhooksUpdateDataHealth
-
-class WebhooksUpdateDataAuth(TypedDict):
-    type: str
-    username: str | None
-
-class WebhooksUpdateDataHealth(TypedDict):
-    consecutive_failures: int
-    last_success_at: str | None
-    last_failure_at: str | None
-    last_failure_status: int | None
-    disabled_at: str | None
-    disabled_reason: str | None
+    data: WebhookEndpoint
 
 class WebhooksUpdateBody(TypedDict):
     # What to call this endpoint, so a list of them reads.
@@ -2250,27 +1562,4 @@ class WebhooksDeleteResponse(TypedDict):
     data: DeleteOutcome
 
 class WebhooksRotateSecretResponse(TypedDict):
-    data: WebhooksRotateSecretData
-
-class WebhooksRotateSecretData(TypedDict):
-    id: int
-    title: str
-    url: str
-    contact_email: str
-    secret: str
-    events: list[str]
-    auth: WebhooksRotateSecretDataAuth
-    active: bool
-    health: WebhooksRotateSecretDataHealth
-
-class WebhooksRotateSecretDataAuth(TypedDict):
-    type: str
-    username: str | None
-
-class WebhooksRotateSecretDataHealth(TypedDict):
-    consecutive_failures: int
-    last_success_at: str | None
-    last_failure_at: str | None
-    last_failure_status: int | None
-    disabled_at: str | None
-    disabled_reason: str | None
+    data: WebhookEndpoint
