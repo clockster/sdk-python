@@ -1444,7 +1444,8 @@ class UsersUpsertUser(TypedDict):
     # The day they started, `YYYY-MM-DD`.
     date_hire: NotRequired[str | None]
     # The day they leave or left, `YYYY-MM-DD`. Filled in for you on a dismissal that does not carry
-    # one.
+    # one. The night after it passes they are dismissed, so giving an admin a new one needs
+    # `access:write`.
     date_leave: NotRequired[str | None]
     # Their date of birth, `YYYY-MM-DD`.
     date_birth: NotRequired[str | None]
@@ -1459,7 +1460,8 @@ class UsersUpsertUser(TypedDict):
     # Free text about what this person is responsible for.
     responsibility: NotRequired[str | None]
     # The location they are filed under, by id. Required on an item that may create someone —
-    # everybody belongs somewhere.
+    # everybody belongs somewhere. An admin manages the location they are moved to, so moving one
+    # needs `access:write`.
     location_id: NotRequired[int]
     # Every other location they may work at, by id, beside the one they are filed under.
     locations: NotRequired[list[int] | None]
