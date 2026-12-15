@@ -43,6 +43,47 @@ OVERRIDES = {
 
 SCALARS = {"string": "str", "integer": "int", "number": "float", "boolean": "bool", "null": "None"}
 
+# Names an earlier release exported, kept as deprecated aliases until 2.0: the current name of the
+# shape, or the type a shape the document no longer names became.
+RENAMED = {
+    # 1.0.0: components the document named for shapes that were inline.
+    "AttendanceListRow": "AttendanceRecord",
+    "AttendanceRecordRow": "AttendanceOutcome",
+    "EmployeeDismissal": "DismissalReason",
+    "FilesUploadData": "UploadedFile",
+    "MeData": "Company",
+    "PayrollPayslipsListRow": "Payslip",
+    "PayrollPayslipsListRowPeriod": "PayslipPeriod",
+    "PayrollPayslipsListRowSalary": "PayslipSalary",
+    "PayrollPayslipsListRowUser": "EmployeeRef",
+    "ScheduleUser": "EmployeeRef",
+    "SingleAdjustmentUser": "EmployeeRef",
+    "TimesheetsListMeta": "TimesheetPageMeta",
+    "TimesheetsListRow": "TimesheetDay",
+    "TimesheetsListRowActual": "TimesheetActual",
+    "TimesheetsListRowActualShift": "TimesheetActualShift",
+    "TimesheetsListRowPlanned": "TimesheetPlan",
+    "TimesheetsListRowPlannedShift": "TimesheetPlanShift",
+    "TimesheetsListRowVariance": "TimesheetVariance",
+    "WebhookEndpointAuth": "WebhookAuth",
+    # 1.0.0: objects with any keys now.
+    "UserRequestContent": "dict[str, Any]",
+    "UserRequestContentClockin": "dict[str, Any]",
+    "WebhookDeliveryPayload": "dict[str, Any]",
+}
+
+# Sets the API extends in minor releases. A field carrying one is typed as the set or any string,
+# so a value added later still type-checks.
+OPEN_SETS = {"WebhooksEvent"}
+
+# Plain strings in the document that carry a set it names on another field.
+CARRIED_SETS = {
+    "/components/schemas/WebhookEndpoint/properties/events/items": "WebhooksEvent",
+    "/components/schemas/WebhookDelivery/properties/event": "WebhooksEvent",
+    "/paths/~1company~1v3~1webhooks~1events/get/responses/200/content/application~1json/schema"
+    "/properties/data/items": "WebhooksEvent",
+}
+
 
 def enum_values(schema: dict[str, Any], declared: str) -> list[Any] | None:
     """The values of a set the document states coherently, and None where it does not.
@@ -111,6 +152,38 @@ def singular(name: str) -> str:
         return f"{name}Item"
 
     return name[:-1]
+
+
+def carry_sets(document: dict[str, Any]) -> None:
+    """Give each field in CARRIED_SETS the values and the name of the set it carries."""
+    named: dict[str, list[Any]] = {}
+
+    def collect(node: Any) -> None:
+        if isinstance(node, dict):
+            if isinstance(node.get("x-clockster-set"), str) and "enum" in node:
+                named.setdefault(node["x-clockster-set"], node["enum"])
+
+            for child in node.values():
+                collect(child)
+        elif isinstance(node, list):
+            for child in node:
+                collect(child)
+
+    collect(document)
+
+    for pointer, name in CARRIED_SETS.items():
+        target: Any = document
+
+        for part in pointer.lstrip("/").split("/"):
+            target = target.get(part.replace("~1", "/").replace("~0", "~"), {})
+
+        if target.get("type") != "string" or name not in named:
+            raise SystemExit(f"{pointer} is no longer a string, or {name} is no longer a set.")
+
+        if "x-clockster-set" in target:
+            raise SystemExit(f"The document names the set at {pointer}: drop it from CARRIED_SETS.")
+
+        target.update({"enum": named[name], "x-clockster-set": name})
 
 
 def without_null(schema: dict[str, Any]) -> dict[str, Any]:
@@ -209,7 +282,7 @@ class Models:
         if held != literal:
             raise SystemExit(f"{name} names two different sets of values: {held} and {literal}.")
 
-        return name
+        return f"{name} | str" if name in OPEN_SETS else name
 
     def object_type(self, schema: dict[str, Any], hint: str) -> str:
         if "properties" in schema:
@@ -288,6 +361,23 @@ class Models:
 
         return f"{parent}{camel(key)}"
 
+    def renamed(self, old: str, new: str) -> str:
+        """A deprecated alias: a TypedDict under its old name, or the type an old name now is."""
+        if old in self.blocks or old in self.sets:
+            raise SystemExit(f"RENAMED keeps {old}, which the document names again: drop it.")
+
+        held = self.blocks.get(new, "")
+
+        # A subclass with no keys of its own is the same TypedDict to a checker, and unlike an
+        # assignment it can carry the deprecation a checker reports.
+        if held.startswith(("class ", f"{new} = TypedDict(")):
+            return f'@deprecated("Use {new}.")\nclass {old}({new}):\n    pass\n'
+
+        if new.isidentifier() and new not in self.blocks and new not in self.sets:
+            raise SystemExit(f"RENAMED points {old} at {new}, which the document does not name.")
+
+        return f"# Deprecated: use {new}.\n{old} = {new}\n"
+
     def source(self) -> str:
         head = '''"""Every shape the Company API answers with or accepts, as TypedDicts.
 
@@ -303,13 +393,27 @@ from typing import TYPE_CHECKING, Any, Literal, TypedDict
 if TYPE_CHECKING:
     # 3.11 has it in `typing`; the annotations here are strings either way, so this import runs in
     # no interpreter and the package keeps its single dependency.
-    from typing_extensions import NotRequired
+    from typing_extensions import NotRequired, deprecated
+else:
+
+    def deprecated(message: str) -> Any:
+        # PEP 702's marker: a TypedDict never warns at run time, so the attribute is all it keeps.
+        def mark(shape: Any) -> Any:
+            shape.__deprecated__ = message
+
+            return shape
+
+        return mark
+
 
 '''
 
-        names = ",\n".join(f'    "{name}"' for name in sorted({**self.sets, **self.blocks}))
+        exported = {*self.sets, *self.blocks, *RENAMED}
+        names = ",\n".join(f'    "{name}"' for name in sorted(exported))
         aliases = [f"{name} = {self.sets[name]}" for name in sorted(self.sets)]
-        body = "\n\n".join([*aliases, *(block.rstrip() for block in self.blocks.values())])
+        shapes = [block.rstrip() for block in self.blocks.values()]
+        renamed = [self.renamed(old, new).rstrip() for old, new in sorted(RENAMED.items())]
+        body = "\n\n".join([*aliases, *shapes, *renamed])
 
         return f"{head}__all__ = [\n{names},\n]\n\n\n{body}\n"
 
@@ -526,6 +630,7 @@ from .models import *  # noqa: F403 - the answer types, by the names the documen
 
 def main() -> int:
     document = json.loads(SPEC.read_text())
+    carry_sets(document)
     models = Models(document)
 
     # Every component, whether or not an answer points at one: the refusal envelopes are named in

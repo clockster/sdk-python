@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "clockster"
-version = "0.10.1"
+version = "1.0.0"
 description = "Official Python SDK for the Clockster Company API"
 readme = "README.md"
 license = "MIT"
@@ -12,7 +12,7 @@ authors = [{ name = "Clockster Pte. Ltd." }]
 requires-python = ">=3.10"
 keywords = ["clockster", "sdk", "api-client", "openapi", "hr", "workforce-management", "attendance", "payroll"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3.10",
@@ -34,7 +34,7 @@ Issues = "https://github.com/clockster/sdk-python/issues"
 Documentation = "https://api.clockster.com/openapi/v3.json"
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<9", "mypy>=1.11,<2", "ruff>=0.6,<0.13"]
+dev = ["pytest>=8,<9", "mypy>=1.14,<2", "ruff>=0.6,<0.13"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/clockster"]
@@ -45,6 +45,8 @@ testpaths = ["tests"]
 [tool.mypy]
 python_version = "3.10"
 strict = true
+# An old name a test or an example still uses is reported, as it is to a caller who opts in.
+enable_error_code = ["deprecated"]
 files = ["src", "tests", "scripts", "examples"]
 mypy_path = "examples"
 

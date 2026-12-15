@@ -21,7 +21,7 @@ import sys
 from datetime import date
 
 from clockster import DEFAULT_BASE_URL, Clockster, paginate
-from clockster.models import TimesheetsListRow
+from clockster.models import TimesheetDay
 
 COLUMNS = [
     "date",
@@ -52,14 +52,14 @@ def minutes(seconds: int) -> str:
     return f"{seconds / 60:.0f}"
 
 
-def name(row: TimesheetsListRow) -> str:
+def name(row: TimesheetDay) -> str:
     employee = row["user"]
     parts = [employee.get("last_name") or "", employee.get("first_name") or ""]
 
     return " ".join(part for part in parts if part) or f"#{employee['id']}"
 
 
-def line(row: TimesheetsListRow) -> list[str]:
+def line(row: TimesheetDay) -> list[str]:
     planned = row["planned"]
     actual = row.get("actual")
     variance = row.get("variance")
@@ -102,7 +102,7 @@ def main(argv: list[str]) -> int:
     base_url = os.environ.get("CLOCKSTER_BASE_URL") or DEFAULT_BASE_URL
 
     with Clockster(token, base_url=base_url) as clockster:
-        row: TimesheetsListRow
+        row: TimesheetDay
 
         # Paging walks people rather than rows, so one person's whole month arrives together and a
         # monthly total never has to be assembled across two pages. `include` is what makes the

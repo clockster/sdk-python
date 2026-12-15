@@ -12,13 +12,26 @@ from typing import TYPE_CHECKING, Any, Literal, TypedDict
 if TYPE_CHECKING:
     # 3.11 has it in `typing`; the annotations here are strings either way, so this import runs in
     # no interpreter and the package keeps its single dependency.
-    from typing_extensions import NotRequired
+    from typing_extensions import NotRequired, deprecated
+else:
+
+    def deprecated(message: str) -> Any:
+        # PEP 702's marker: a TypedDict never warns at run time, so the attribute is all it keeps.
+        def mark(shape: Any) -> Any:
+            shape.__deprecated__ = message
+
+            return shape
+
+        return mark
+
 
 __all__ = [
     "Attachment",
     "AttendanceInclude",
     "AttendanceListResponse",
     "AttendanceListRow",
+    "AttendanceOutcome",
+    "AttendanceRecord",
     "AttendanceRecordAttendanceItem",
     "AttendanceRecordBody",
     "AttendanceRecordResponse",
@@ -42,6 +55,7 @@ __all__ = [
     "ChecklistsPriority",
     "ChecklistsStatus",
     "ChecklistsType",
+    "Company",
     "DeleteOutcome",
     "Department",
     "DepartmentsDeleteResponse",
@@ -51,6 +65,7 @@ __all__ = [
     "DepartmentsUpsertBody",
     "DepartmentsUpsertItem",
     "DepartmentsUpsertResponse",
+    "DismissalReason",
     "Document",
     "DocumentSignature",
     "DocumentSigner",
@@ -68,6 +83,7 @@ __all__ = [
     "EmployeeDismissal",
     "EmployeeIdentity",
     "EmployeeMeta",
+    "EmployeeRef",
     "EmployeeShort",
     "EntityRef",
     "FilesUploadData",
@@ -99,7 +115,10 @@ __all__ = [
     "PayrollSingleAdjustmentsDeleteResponse",
     "PayrollSingleAdjustmentsListResponse",
     "PayrollSingleAdjustmentsType",
+    "Payslip",
     "PayslipLine",
+    "PayslipPeriod",
+    "PayslipSalary",
     "PermissionTemplate",
     "PermissionTemplatesGetResponse",
     "PermissionTemplatesListResponse",
@@ -126,6 +145,7 @@ __all__ = [
     "SingleAdjustmentUser",
     "Task",
     "TaskItem",
+    "TasksDeleteResponse",
     "TasksGetResponse",
     "TasksInclude",
     "TasksListResponse",
@@ -135,6 +155,13 @@ __all__ = [
     "TasksUpsertResponse",
     "TasksUpsertTask",
     "TasksUpsertTaskItem",
+    "TimesheetActual",
+    "TimesheetActualShift",
+    "TimesheetDay",
+    "TimesheetPageMeta",
+    "TimesheetPlan",
+    "TimesheetPlanShift",
+    "TimesheetVariance",
     "TimesheetsInclude",
     "TimesheetsListMeta",
     "TimesheetsListResponse",
@@ -144,6 +171,7 @@ __all__ = [
     "TimesheetsListRowPlanned",
     "TimesheetsListRowPlannedShift",
     "TimesheetsListRowVariance",
+    "UploadedFile",
     "UpsertOutcome",
     "UserFilter",
     "UserFiltersDeleteResponse",
@@ -154,6 +182,7 @@ __all__ = [
     "UserFiltersUpsertItem",
     "UserFiltersUpsertResponse",
     "UserRequest",
+    "UserRequestApprover",
     "UserRequestContent",
     "UserRequestContentClockin",
     "UserRequestPeriod",
@@ -178,6 +207,7 @@ __all__ = [
     "UsersUpsertUser",
     "ValidationRefusal",
     "ValidationRefusalError",
+    "WebhookAuth",
     "WebhookDelivery",
     "WebhookDeliveryPayload",
     "WebhookEndpoint",
@@ -252,7 +282,7 @@ TimesheetsInclude = Literal["actual", "variance", "user", "location", "departmen
 
 UserFiltersInclude = Literal["managers"]
 
-UserRequestsInclude = Literal["content", "user", "author"]
+UserRequestsInclude = Literal["content", "user", "author", "approvers"]
 
 UserRequestsStatus = Literal["pending", "accepted", "rejected", "cancelled", "approval", "execution", "signing"]
 
@@ -390,7 +420,7 @@ class EmployeeShort(TypedDict):
     code: str | None
     first_name: str
     middle_name: str | None
-    last_name: str
+    last_name: str | None
 
 class EmployeeIdentity(TypedDict):
     id: int
@@ -398,7 +428,7 @@ class EmployeeIdentity(TypedDict):
     code: NotRequired[str | None]
     first_name: NotRequired[str]
     middle_name: NotRequired[str | None]
-    last_name: NotRequired[str]
+    last_name: NotRequired[str | None]
 
 class UpsertOutcome(TypedDict):
     external_id: str | None
@@ -415,20 +445,20 @@ class Employee(TypedDict):
     code: str | None
     first_name: str
     middle_name: str | None
-    last_name: str
-    email: str
+    last_name: str | None
+    email: str | None
     phone: str | None
     extra_phone: str | None
     role: str | None
-    gender: str
-    national_id: str
+    gender: str | None
+    national_id: str | None
     tax_id: str | None
     insurance_id: str | None
-    employment: str
+    employment: str | None
     locale: str
-    timezone: str
-    date_birth: str
-    date_hire: str
+    timezone: str | None
+    date_birth: str | None
+    date_hire: str | None
     date_leave: str | None
     photo: str | None
     created_at: str
@@ -439,7 +469,7 @@ class Employee(TypedDict):
     department: NotRequired[Department | None]
     position: NotRequired[Position | None]
     user_filters: NotRequired[list[UserFilter]]
-    dismissal: NotRequired[EmployeeDismissal | None]
+    dismissal: NotRequired[DismissalReason | None]
     meta: NotRequired[EmployeeMeta | None]
     permission_template: NotRequired[PermissionTemplate | None]
     managed_locations: NotRequired[list[Location]]
@@ -455,8 +485,8 @@ class Location(TypedDict):
     latitude: float | None
     longitude: float | None
     radius: int
-    created_at: str
-    updated_at: str
+    created_at: str | None
+    updated_at: str | None
     managers: NotRequired[list[EmployeeShort]]
 
 class Department(TypedDict):
@@ -464,8 +494,8 @@ class Department(TypedDict):
     external_id: str | None
     title: str
     description: str | None
-    created_at: str
-    updated_at: str
+    created_at: str | None
+    updated_at: str | None
     managers: NotRequired[list[EmployeeShort]]
 
 class Position(TypedDict):
@@ -473,8 +503,8 @@ class Position(TypedDict):
     external_id: str | None
     title: str
     description: str | None
-    created_at: str
-    updated_at: str
+    created_at: str | None
+    updated_at: str | None
 
 class UserFilter(TypedDict):
     id: int
@@ -485,13 +515,13 @@ class UserFilter(TypedDict):
     updated_at: str
     managers: NotRequired[list[EmployeeShort]]
 
-class EmployeeDismissal(TypedDict):
+class DismissalReason(TypedDict):
     id: int
     title: str
 
 class EmployeeMeta(TypedDict):
-    birth_place: str
-    marital_status: str
+    birth_place: str | None
+    marital_status: str | None
     religion: str | None
     blood_type: str | None
     children: int | None
@@ -551,11 +581,11 @@ class EntityRef(TypedDict):
 class Document(TypedDict):
     id: int
     external_id: str | None
-    user_id: int
-    author_id: int
+    user_id: int | None
+    author_id: int | None
     party: str
     type: str
-    name: str
+    name: str | None
     contract_number: str | None
     employment_type: str | None
     start_date: str | None
@@ -565,7 +595,7 @@ class Document(TypedDict):
     signature: DocumentSignature
     revoked_at: str | None
     created_at: str
-    updated_at: str
+    updated_at: str | None
     attachments: NotRequired[list[Attachment]]
     signers: NotRequired[list[DocumentSigner]]
     labor_contract: NotRequired[LaborContract | None]
@@ -591,7 +621,7 @@ class LaborContract(TypedDict):
     begin_date: str | None
     end_date: str | None
     termination_date: str | None
-    established_post: str
+    established_post: str | None
     has_contract_file: bool
 
 class Task(TypedDict):
@@ -608,10 +638,10 @@ class Task(TypedDict):
     location_id: int | None
     department_id: int | None
     position_id: int | None
-    due_date: str
-    time_start: str
-    time_end: str
-    timezone: str
+    due_date: str | None
+    time_start: str | None
+    time_end: str | None
+    timezone: str | None
     kpi_plan: float
     kpi_fact: float
     time_worked: int
@@ -627,7 +657,7 @@ class Task(TypedDict):
 class TaskItem(TypedDict):
     id: int
     title: str
-    order: int
+    order: int | None
     is_completed: bool
 
 class Checklist(TypedDict):
@@ -700,7 +730,7 @@ class ChecklistManager(TypedDict):
     code: str | None
     first_name: str
     middle_name: str | None
-    last_name: str
+    last_name: str | None
     status: str
     updated_at: str
 
@@ -744,33 +774,29 @@ class Schedule(TypedDict):
     department_id: int | None
     position_id: int | None
     shifts: list[ScheduleShift]
-    users: list[ScheduleUser]
+    users: list[EmployeeRef]
 
 class ScheduleShift(TypedDict):
     id: int
-    start: str
-    end: str
+    start: str | None
+    end: str | None
     time_planned: int
     location_id: int | None
     department_id: int | None
     position_id: int | None
 
-class ScheduleUser(TypedDict):
+class EmployeeRef(TypedDict):
     id: int
     external_id: str | None
 
 class SingleAdjustment(TypedDict):
     id: int
-    user: SingleAdjustmentUser
+    user: EmployeeRef
     type: str
     title: str | None
     amount: float | None
     date: str
     created_at: str
-
-class SingleAdjustmentUser(TypedDict):
-    id: int
-    external_id: str | None
 
 class PayslipLine(TypedDict):
     title: str
@@ -785,12 +811,12 @@ class WebhookEndpoint(TypedDict):
     url: str
     contact_email: str | None
     secret: str
-    events: list[str]
-    auth: WebhookEndpointAuth
+    events: list[WebhooksEvent | str]
+    auth: WebhookAuth
     active: bool
     health: WebhookHealth
 
-class WebhookEndpointAuth(TypedDict):
+class WebhookAuth(TypedDict):
     type: str
     username: str | None
 
@@ -805,7 +831,7 @@ class WebhookHealth(TypedDict):
 class WebhookDelivery(TypedDict):
     id: int
     webhook_id: int | None
-    event: str
+    event: WebhooksEvent | str
     state: str
     attempts: int
     response_status: int | None
@@ -813,13 +839,10 @@ class WebhookDelivery(TypedDict):
     occurred_at: str
     next_attempt_at: str | None
     processed_at: str | None
-    payload: NotRequired[WebhookDeliveryPayload]
-
-class WebhookDeliveryPayload(TypedDict):
-    id: int
+    payload: NotRequired[dict[str, Any]]
 
 class UserRequest(TypedDict):
-    id: str
+    id: int
     type: str
     subtype: str | None
     status: str
@@ -831,30 +854,30 @@ class UserRequest(TypedDict):
     currency: str | None
     created_at: str
     updated_at: str
-    content: NotRequired[UserRequestContent]
+    content: NotRequired[dict[str, Any]]
     user: NotRequired[EmployeeShort | None]
     author: NotRequired[EmployeeShort | None]
+    approvers: NotRequired[list[UserRequestApprover]]
 
 class UserRequestPeriod(TypedDict):
     date_start: str | None
     date_end: str | None
 
-class UserRequestContent(TypedDict):
-    type: str
-    clockins: NotRequired[list[UserRequestContentClockin]]
-    amount: NotRequired[float | None]
-    currency_id: NotRequired[int]
-
-class UserRequestContentClockin(TypedDict):
+class UserRequestApprover(TypedDict):
+    id: int
+    external_id: str | None
+    code: str | None
+    first_name: str
+    middle_name: str | None
+    last_name: str | None
     status: str
-    datetime: str
+    decided_at: str | None
 
-class AttendanceListResponse(TypedDict):
-    data: list[AttendanceListRow]
-    links: PageLinks
-    meta: PageMeta
+class Company(TypedDict):
+    id: int
+    title: str
 
-class AttendanceListRow(TypedDict):
+class AttendanceRecord(TypedDict):
     id: int
     user_id: int
     location_id: int | None
@@ -865,19 +888,111 @@ class AttendanceListRow(TypedDict):
     longitude: float | None
     address: str | None
     comment: str | None
-    user: NotRequired[EmployeeShort]
+    created_at: str | None
+    user: NotRequired[EmployeeShort | None]
     location: NotRequired[Location | None]
     attachments: NotRequired[list[Attachment]]
 
-class AttendanceRecordResponse(TypedDict):
-    data: list[AttendanceRecordRow]
-
-class AttendanceRecordRow(TypedDict):
+class AttendanceOutcome(TypedDict):
     user_id: int
     datetime: str
     status: str
     id: int
     result: str
+
+class UploadedFile(TypedDict):
+    id: int
+    name: str
+    format: str
+    url: str
+    created_at: str
+
+class Payslip(TypedDict):
+    id: int
+    user: EmployeeRef
+    author_id: int | None
+    period: PayslipPeriod
+    status: str
+    currency: str | None
+    take_home: float | None
+    ctc: float | None
+    salary: PayslipSalary
+    additions: list[PayslipLine]
+    deductions: list[PayslipLine]
+    allowances: list[PayslipLine]
+    loan_repaid: float
+    updated_at: str | None
+
+PayslipPeriod = TypedDict("PayslipPeriod", {"from": "str", "to": "str", "month": "str | None"})
+
+class PayslipSalary(TypedDict):
+    basic_rate: float | None
+    basic_type: str | None
+    work_days: int | None
+    worked_days: int | None
+
+class TimesheetDay(TypedDict):
+    date: str
+    user: EmployeeIdentity
+    planned: TimesheetPlan | None
+    actual: NotRequired[TimesheetActual]
+    variance: NotRequired[TimesheetVariance]
+
+class TimesheetPlan(TypedDict):
+    schedule_id: int
+    type: str
+    leave_type: str | None
+    is_split: bool
+    timezone: str | None
+    start: str | None
+    end: str | None
+    time_planned: int
+    break_time: int
+    grace_start: int
+    grace_end: int
+    shifts: list[TimesheetPlanShift]
+    location_id: int | None
+    department_id: int | None
+    position_id: int | None
+    location: NotRequired[EntityRef | None]
+    department: NotRequired[EntityRef | None]
+    position: NotRequired[EntityRef | None]
+
+class TimesheetPlanShift(TypedDict):
+    id: int
+    code: str | None
+    start: str | None
+    end: str | None
+    time_planned: int
+    location_id: int | None
+    department_id: int | None
+    position_id: int | None
+    location: NotRequired[EntityRef | None]
+    department: NotRequired[EntityRef | None]
+    position: NotRequired[EntityRef | None]
+
+TimesheetActual = TypedDict("TimesheetActual", {"in": "str | None", "out": "str | None", "time_worked": "int", "time_break": "int", "time_worked_day_off": "int", "time_night": "int", "shifts": "list[TimesheetActualShift]"})
+
+TimesheetActualShift = TypedDict("TimesheetActualShift", {"id": "int", "in": "str | None", "out": "str | None", "time_worked": "int"})
+
+class TimesheetVariance(TypedDict):
+    time_late: int
+    time_early_left: int
+    time_overworked: int
+    time_underworked: int
+
+class TimesheetPageMeta(TypedDict):
+    users_per_page: int
+    next_cursor: str | None
+    prev_cursor: str | None
+
+class AttendanceListResponse(TypedDict):
+    data: list[AttendanceRecord]
+    links: PageLinks
+    meta: PageMeta
+
+class AttendanceRecordResponse(TypedDict):
+    data: list[AttendanceOutcome]
 
 class AttendanceRecordBody(TypedDict):
     # The marks to record, up to 100 a call.
@@ -1069,14 +1184,7 @@ class DocumentsDeleteResponse(TypedDict):
     data: DeleteOutcome
 
 class FilesUploadResponse(TypedDict):
-    data: FilesUploadData
-
-class FilesUploadData(TypedDict):
-    id: int
-    name: str
-    format: str
-    url: str
-    created_at: str
+    data: UploadedFile
 
 class LocationsListResponse(TypedDict):
     data: list[Location]
@@ -1116,43 +1224,11 @@ class LocationsDeleteResponse(TypedDict):
     data: DeleteOutcome
 
 class MeResponse(TypedDict):
-    data: MeData
-
-class MeData(TypedDict):
-    id: int
-    title: str
+    data: Company
 
 class PayrollPayslipsListResponse(TypedDict):
-    data: list[PayrollPayslipsListRow]
+    data: list[Payslip]
     meta: PageMeta
-
-class PayrollPayslipsListRow(TypedDict):
-    id: int
-    user: PayrollPayslipsListRowUser
-    author_id: int
-    period: PayrollPayslipsListRowPeriod
-    status: str
-    currency: str | None
-    take_home: float
-    ctc: float
-    salary: PayrollPayslipsListRowSalary
-    additions: list[PayslipLine]
-    deductions: list[PayslipLine]
-    allowances: list[PayslipLine]
-    loan_repaid: float
-    updated_at: str
-
-class PayrollPayslipsListRowUser(TypedDict):
-    id: int
-    external_id: str | None
-
-PayrollPayslipsListRowPeriod = TypedDict("PayrollPayslipsListRowPeriod", {"from": "str", "to": "str", "month": "str"})
-
-class PayrollPayslipsListRowSalary(TypedDict):
-    basic_rate: float | None
-    basic_type: str | None
-    work_days: int | None
-    worked_days: int | None
 
 class PayrollSingleAdjustmentsListResponse(TypedDict):
     data: list[SingleAdjustment]
@@ -1289,64 +1365,12 @@ class TasksUpsertTaskItem(TypedDict):
 class TasksGetResponse(TypedDict):
     data: Task
 
+class TasksDeleteResponse(TypedDict):
+    data: DeleteOutcome
+
 class TimesheetsListResponse(TypedDict):
-    data: list[TimesheetsListRow]
-    meta: TimesheetsListMeta
-
-class TimesheetsListRow(TypedDict):
-    date: str
-    user: EmployeeIdentity
-    planned: TimesheetsListRowPlanned | None
-    actual: NotRequired[TimesheetsListRowActual]
-    variance: NotRequired[TimesheetsListRowVariance]
-
-class TimesheetsListRowPlanned(TypedDict):
-    schedule_id: int
-    type: str
-    leave_type: str | None
-    is_split: bool
-    timezone: str
-    start: str
-    end: str
-    time_planned: int
-    break_time: int
-    grace_start: int
-    grace_end: int
-    shifts: list[TimesheetsListRowPlannedShift]
-    location_id: int | None
-    department_id: int | None
-    position_id: int | None
-    location: NotRequired[EntityRef | None]
-    department: NotRequired[EntityRef | None]
-    position: NotRequired[EntityRef | None]
-
-class TimesheetsListRowPlannedShift(TypedDict):
-    id: int
-    code: str | None
-    start: str
-    end: str
-    time_planned: int
-    location_id: int | None
-    department_id: int | None
-    position_id: int | None
-    location: NotRequired[EntityRef | None]
-    department: NotRequired[EntityRef | None]
-    position: NotRequired[EntityRef | None]
-
-TimesheetsListRowActual = TypedDict("TimesheetsListRowActual", {"in": "str | None", "out": "str | None", "time_worked": "int", "time_break": "int", "time_worked_day_off": "int", "time_night": "int", "shifts": "list[TimesheetsListRowActualShift]"})
-
-TimesheetsListRowActualShift = TypedDict("TimesheetsListRowActualShift", {"id": "int", "in": "str", "out": "str", "time_worked": "int"})
-
-class TimesheetsListRowVariance(TypedDict):
-    time_late: int
-    time_early_left: int
-    time_overworked: int
-    time_underworked: int
-
-class TimesheetsListMeta(TypedDict):
-    users_per_page: int
-    next_cursor: str | None
-    prev_cursor: str | None
+    data: list[TimesheetDay]
+    meta: TimesheetPageMeta
 
 class UserFiltersListResponse(TypedDict):
     data: list[UserFilter]
@@ -1504,7 +1528,7 @@ class WebhooksCreateBody(TypedDict):
     # An address to reach you about this endpoint.
     contact_email: NotRequired[str | None]
     # Which events this endpoint receives. At least one, and no repeats.
-    events: list[WebhooksEvent]
+    events: list[WebhooksEvent | str]
     # Send deliveries with HTTP basic authentication. Not alongside `auth_token`.
     auth_basic: NotRequired[WebhooksCreateAuthBasic | None]
     # Send deliveries carrying this bearer token. Not alongside `auth_basic`.
@@ -1530,7 +1554,7 @@ class WebhooksDeliveriesRedeliverResponse(TypedDict):
     data: DeleteOutcome
 
 class WebhooksEventsListResponse(TypedDict):
-    data: list[str]
+    data: list[WebhooksEvent | str]
 
 class WebhooksGetResponse(TypedDict):
     data: WebhookEndpoint
@@ -1546,7 +1570,7 @@ class WebhooksUpdateBody(TypedDict):
     # An address to reach you about this endpoint.
     contact_email: NotRequired[str | None]
     # Which events this endpoint receives. At least one, and no repeats.
-    events: list[WebhooksEvent]
+    events: list[WebhooksEvent | str]
     # Send deliveries with HTTP basic authentication. Not alongside `auth_token`.
     auth_basic: NotRequired[WebhooksUpdateAuthBasic | None]
     # Send deliveries carrying this bearer token. Not alongside `auth_basic`.
@@ -1565,3 +1589,88 @@ class WebhooksDeleteResponse(TypedDict):
 
 class WebhooksRotateSecretResponse(TypedDict):
     data: WebhookEndpoint
+
+@deprecated("Use AttendanceRecord.")
+class AttendanceListRow(AttendanceRecord):
+    pass
+
+@deprecated("Use AttendanceOutcome.")
+class AttendanceRecordRow(AttendanceOutcome):
+    pass
+
+@deprecated("Use DismissalReason.")
+class EmployeeDismissal(DismissalReason):
+    pass
+
+@deprecated("Use UploadedFile.")
+class FilesUploadData(UploadedFile):
+    pass
+
+@deprecated("Use Company.")
+class MeData(Company):
+    pass
+
+@deprecated("Use Payslip.")
+class PayrollPayslipsListRow(Payslip):
+    pass
+
+@deprecated("Use PayslipPeriod.")
+class PayrollPayslipsListRowPeriod(PayslipPeriod):
+    pass
+
+@deprecated("Use PayslipSalary.")
+class PayrollPayslipsListRowSalary(PayslipSalary):
+    pass
+
+@deprecated("Use EmployeeRef.")
+class PayrollPayslipsListRowUser(EmployeeRef):
+    pass
+
+@deprecated("Use EmployeeRef.")
+class ScheduleUser(EmployeeRef):
+    pass
+
+@deprecated("Use EmployeeRef.")
+class SingleAdjustmentUser(EmployeeRef):
+    pass
+
+@deprecated("Use TimesheetPageMeta.")
+class TimesheetsListMeta(TimesheetPageMeta):
+    pass
+
+@deprecated("Use TimesheetDay.")
+class TimesheetsListRow(TimesheetDay):
+    pass
+
+@deprecated("Use TimesheetActual.")
+class TimesheetsListRowActual(TimesheetActual):
+    pass
+
+@deprecated("Use TimesheetActualShift.")
+class TimesheetsListRowActualShift(TimesheetActualShift):
+    pass
+
+@deprecated("Use TimesheetPlan.")
+class TimesheetsListRowPlanned(TimesheetPlan):
+    pass
+
+@deprecated("Use TimesheetPlanShift.")
+class TimesheetsListRowPlannedShift(TimesheetPlanShift):
+    pass
+
+@deprecated("Use TimesheetVariance.")
+class TimesheetsListRowVariance(TimesheetVariance):
+    pass
+
+# Deprecated: use dict[str, Any].
+UserRequestContent = dict[str, Any]
+
+# Deprecated: use dict[str, Any].
+UserRequestContentClockin = dict[str, Any]
+
+# Deprecated: use dict[str, Any].
+WebhookDeliveryPayload = dict[str, Any]
+
+@deprecated("Use WebhookAuth.")
+class WebhookEndpointAuth(WebhookAuth):
+    pass

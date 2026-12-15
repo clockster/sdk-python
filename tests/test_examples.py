@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import roster_sync
 import timesheet_export
-from clockster.models import TimesheetsListRow, UsersUpsertUser
+from clockster.models import TimesheetDay, UsersUpsertUser
 
 
 def test_the_window_is_the_whole_month() -> None:
@@ -18,7 +18,7 @@ def test_the_window_is_the_whole_month() -> None:
 
 
 def test_a_worked_day_is_written_in_hours_and_minutes() -> None:
-    row: TimesheetsListRow = {
+    row: TimesheetDay = {
         "date": "2026-08-03",
         "user": {"id": 11, "external_id": "HR-1", "first_name": "Aisulu", "last_name": "Serik"},
         "planned": {"type": "work", "leave_type": None, "time_planned": 28800},  # type: ignore[typeddict-item]
@@ -45,7 +45,7 @@ def test_a_worked_day_is_written_in_hours_and_minutes() -> None:
 
 
 def test_a_day_nobody_was_scheduled_for_is_a_day_off() -> None:
-    row: TimesheetsListRow = {
+    row: TimesheetDay = {
         "date": "2026-08-04",
         "user": {"id": 11, "external_id": "HR-1", "first_name": "Aisulu", "last_name": "Serik"},
         "planned": None,

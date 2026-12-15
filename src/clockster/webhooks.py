@@ -56,9 +56,10 @@ def verify_webhook(
 
     :raises WebhookVerificationError: when the delivery is not provably ours, or is too old.
 
-    The event carries `id` (null on a trial delivery, which stands for no recorded event), `event`,
-    `occurred_at` and `data`. Answer 2xx quickly and do the work afterwards — a timeout is retried —
-    and deduplicate on `id`, since the same event may arrive twice.
+    The event carries `id` (null on a trial delivery, which stands for no recorded event), `event`
+    (a `WebhooksEvent` value, or one added since this release), `occurred_at` and `data`. Answer 2xx
+    quickly and do the work afterwards — a timeout is retried — and deduplicate on `id`, since the
+    same event may arrive twice.
     """
     if not signature:
         raise WebhookVerificationError("No X-Clockster-Signature header.", "missing_signature")

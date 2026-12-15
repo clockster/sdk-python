@@ -138,7 +138,7 @@ class WebhooksDeliveries(_Namespace):
             ),
         )
 
-    def list(self, *, per_page: int | None = None, cursor: str | None = None, webhooks: list[int] | None = None, events: list[WebhooksEvent] | None = None, successful: bool | None = None, pending: bool | None = None, since: str | None = None, include: list[WebhooksDeliveriesInclude] | None = None) -> WebhooksDeliveriesListResponse:
+    def list(self, *, per_page: int | None = None, cursor: str | None = None, webhooks: list[int] | None = None, events: list[WebhooksEvent | str] | None = None, successful: bool | None = None, pending: bool | None = None, since: str | None = None, include: list[WebhooksDeliveriesInclude] | None = None) -> WebhooksDeliveriesListResponse:
         """List webhook deliveries
 
         What was sent, and what came of it. **Newest first**, unlike every other listing here: a
@@ -206,7 +206,7 @@ class WebhooksEvents(_Namespace):
 class Attendance(_Namespace):
     """`clockster.attendance`."""
 
-    def list(self, *, date_from: str | None = None, date_to: str | None = None, per_page: int | None = None, cursor: str | None = None, users: list[int] | None = None, locations: list[int] | None = None, statuses: list[AttendanceStatus] | None = None, sources: list[AttendanceSource] | None = None, include: list[AttendanceInclude] | None = None) -> AttendanceListResponse:
+    def list(self, *, date_from: str | None = None, date_to: str | None = None, per_page: int | None = None, cursor: str | None = None, users: list[int] | None = None, locations: list[int] | None = None, statuses: list[AttendanceStatus] | None = None, sources: list[AttendanceSource] | None = None, updated_since: str | None = None, include: list[AttendanceInclude] | None = None) -> AttendanceListResponse:
         """List clock-ins
 
         Marks inside a window of days, oldest first.
@@ -224,17 +224,17 @@ class Attendance(_Namespace):
 
         `status` is `in`, `out` or `break`, not the integer the column keeps.
 
-        Late arrivals are the one thing to plan for: a device that was offline uploads what it
-        recorded earlier, so a mark can appear inside a window you have already read. Re-read
-        the last few days with overlap rather than paging strictly forward and never looking
-        back.
+        **Late marks are what `updated_since` is for.** A device that was offline uploads what it
+        recorded earlier, and a mark entered by hand is dated the day it is for, so either can
+        appear inside a window you have already read. Keep the window over the days that may
+        still change and pass the time of your last read: you get the marks written since.
         """
         return cast(
             AttendanceListResponse,
             self._transport.request(
                 "GET",
                 "/company/v3/attendance",
-                query={"date_from": date_from, "date_to": date_to, "per_page": per_page, "cursor": cursor, "users": users, "locations": locations, "statuses": statuses, "sources": sources, "include": include},
+                query={"date_from": date_from, "date_to": date_to, "per_page": per_page, "cursor": cursor, "users": users, "locations": locations, "statuses": statuses, "sources": sources, "updated_since": updated_since, "include": include},
             ),
         )
 
@@ -275,7 +275,7 @@ class Attendance(_Namespace):
 class Checklists(_Namespace):
     """`clockster.checklists`."""
 
-    def create(self, body: ChecklistsCreateBody) -> ChecklistsCreateResponse:
+    def create(self, body: ChecklistsCreateBody, *, idempotency_key: str | None = None) -> ChecklistsCreateResponse:
         """Create checklists
 
         Up to 100 checklists in one call, each created once under your `external_id`, which is
@@ -298,8 +298,9 @@ class Checklists(_Namespace):
 
         **Create only, so `exists` means nothing was applied.** A key already on file answers
         `exists` with its id, whatever the row sent now says, so a resend after a timeout is
-        safe. A checklist nobody has touched yet is changed by deleting it and creating it again;
-        a missed one is rescheduled under a new `external_id`.
+        safe; with the first attempt's `Idempotency-Key` it answers `created` again, as that
+        attempt did. A checklist nobody has touched yet is changed by deleting it and creating it
+        again; a missed one is rescheduled under a new `external_id`.
 
         A new key's ids are checked against your company, and the flags left out stay off. The
         answer lists every row, in the order sent, as `created` or `exists`.
@@ -310,6 +311,7 @@ class Checklists(_Namespace):
                 "POST",
                 "/company/v3/checklists",
                 json=body,
+                idempotency_key=idempotency_key,
             ),
         )
 
@@ -590,7 +592,7 @@ class Documents(_Namespace):
 class Files(_Namespace):
     """`clockster.files`."""
 
-    def upload(self, file: bytes | IO[bytes], *, filename: str = "upload", name: str | None = None) -> FilesUploadResponse:
+    def upload(self, file: bytes | IO[bytes], *, filename: str = "upload", name: str | None = None, idempotency_key: str | None = None) -> FilesUploadResponse:
         """Upload a file
 
         One file, `multipart/form-data`, field name `file`. The only route on this surface that
@@ -605,6 +607,10 @@ class Files(_Namespace):
 
         `url` is signed and short-lived: read it, do not store it. Read the document again to
         get a fresh one.
+
+        **Send an `Idempotency-Key`.** A retry after a timeout stores the file a second time
+        unless the header marks it as the same attempt. A replay answers the first result as it
+        was, so its `url` may have expired; the `id` stays valid.
         """
         return cast(
             FilesUploadResponse,
@@ -613,6 +619,7 @@ class Files(_Namespace):
                 "/company/v3/files",
                 files={"file": (filename, file)},
                 data={"name": name},
+                idempotency_key=idempotency_key,
             ),
         )
 
@@ -915,6 +922,26 @@ class Schedules(_Namespace):
 class Tasks(_Namespace):
     """`clockster.tasks`."""
 
+    def delete(self, id: int) -> TasksDeleteResponse:
+        """Delete a task
+
+        Deletes a task and its steps, and sends `task.deleted` the way a deletion in the web
+        application does.
+
+        **A task a request or a checklist issue owns is refused** — 409, `task_flow_owned`. It is
+        settled where it came from.
+
+        A `404` on a repeated delete means it is gone. Polling with `updated_since` cannot see a
+        deletion; `task.deleted` can.
+        """
+        return cast(
+            TasksDeleteResponse,
+            self._transport.request(
+                "DELETE",
+                f"/company/v3/tasks/{id}",
+            ),
+        )
+
     def get(self, id: int, *, include: list[TasksInclude] | None = None) -> TasksGetResponse:
         """Read one task
 
@@ -1119,16 +1146,17 @@ class UserFilters(_Namespace):
 class UserRequests(_Namespace):
     """`clockster.user_requests`."""
 
-    def get(self, id: int) -> UserRequestsGetResponse:
+    def get(self, id: int, *, include: list[UserRequestsInclude] | None = None) -> UserRequestsGetResponse:
         """Read one request
 
-        Answers with `content`, unlike the listing: one row is one shape to make sense of, not a hundred.
+        Answers with `content`, unlike the listing: one row is one shape to make sense of, not a hundred. `include` takes the listing's values, and `content` adds nothing here.
         """
         return cast(
             UserRequestsGetResponse,
             self._transport.request(
                 "GET",
                 f"/company/v3/user-requests/{id}",
+                query={"include": include},
             ),
         )
 
@@ -1142,9 +1170,10 @@ class UserRequests(_Namespace):
         clock-in correction: somebody forgot to punch, a manager approved the fix, and the
         attendance for those days changed after the fact. Only 48 per cent of those are approved
         within three days of the day they correct, and a third reach back more than a week — so
-        a caller that pulled a timesheet last week cannot assume it still holds. Attendance
-        carries no timestamps of its own, which makes this listing paged on `updated_since` the
-        only signal that anything has moved.
+        a caller that pulled a timesheet last week cannot assume it still holds. The marks an
+        approved correction adds are answered by `GET /company/v3/attendance` with
+        `updated_since`; a leave or a schedule change approved here adds none, so this listing
+        paged on `updated_since` is the signal that those moved.
 
         `period` is the field that makes that usable: the span of days a request concerns,
         wherever its kind happens to keep them. A clock-in correction keeps them inside the
@@ -1166,6 +1195,16 @@ class UserRequests(_Namespace):
 
         `content` is behind `include=content`: its shape depends on the kind, and one schema
         describes one shape everywhere else on this surface.
+
+        `include=approvers` adds who decides, in the order the request waits on them: each
+        person with their `status` — `pending`, `accepted`, `rejected`, or `skipped` for one who
+        could no longer decide — and `decided_at`, when the current decision was taken, null
+        until there is one. Saving a request again starts the round over, every turn back to
+        `pending`, or `skipped` for one who can no longer decide. A decision that does not
+        settle the request leaves its `updated_at` where it was, so `updated_since` brings the
+        approvers back once it is accepted or rejected, with every decision in place. A company
+        that accepts requests automatically shows every approver accepted at the moment of
+        filing, or of the signature its statement waited for.
 
         **Reading only.** Creating a request enters a workflow — approval routes resolve,
         approvers are notified, tasks are spawned — and approving one is a person's decision that
@@ -1615,7 +1654,7 @@ class AsyncWebhooksDeliveries(_AsyncNamespace):
             ),
         )
 
-    async def list(self, *, per_page: int | None = None, cursor: str | None = None, webhooks: list[int] | None = None, events: list[WebhooksEvent] | None = None, successful: bool | None = None, pending: bool | None = None, since: str | None = None, include: list[WebhooksDeliveriesInclude] | None = None) -> WebhooksDeliveriesListResponse:
+    async def list(self, *, per_page: int | None = None, cursor: str | None = None, webhooks: list[int] | None = None, events: list[WebhooksEvent | str] | None = None, successful: bool | None = None, pending: bool | None = None, since: str | None = None, include: list[WebhooksDeliveriesInclude] | None = None) -> WebhooksDeliveriesListResponse:
         """List webhook deliveries
 
         What was sent, and what came of it. **Newest first**, unlike every other listing here: a
@@ -1683,7 +1722,7 @@ class AsyncWebhooksEvents(_AsyncNamespace):
 class AsyncAttendance(_AsyncNamespace):
     """`clockster.attendance`."""
 
-    async def list(self, *, date_from: str | None = None, date_to: str | None = None, per_page: int | None = None, cursor: str | None = None, users: list[int] | None = None, locations: list[int] | None = None, statuses: list[AttendanceStatus] | None = None, sources: list[AttendanceSource] | None = None, include: list[AttendanceInclude] | None = None) -> AttendanceListResponse:
+    async def list(self, *, date_from: str | None = None, date_to: str | None = None, per_page: int | None = None, cursor: str | None = None, users: list[int] | None = None, locations: list[int] | None = None, statuses: list[AttendanceStatus] | None = None, sources: list[AttendanceSource] | None = None, updated_since: str | None = None, include: list[AttendanceInclude] | None = None) -> AttendanceListResponse:
         """List clock-ins
 
         Marks inside a window of days, oldest first.
@@ -1701,17 +1740,17 @@ class AsyncAttendance(_AsyncNamespace):
 
         `status` is `in`, `out` or `break`, not the integer the column keeps.
 
-        Late arrivals are the one thing to plan for: a device that was offline uploads what it
-        recorded earlier, so a mark can appear inside a window you have already read. Re-read
-        the last few days with overlap rather than paging strictly forward and never looking
-        back.
+        **Late marks are what `updated_since` is for.** A device that was offline uploads what it
+        recorded earlier, and a mark entered by hand is dated the day it is for, so either can
+        appear inside a window you have already read. Keep the window over the days that may
+        still change and pass the time of your last read: you get the marks written since.
         """
         return cast(
             AttendanceListResponse,
             await self._transport.request(
                 "GET",
                 "/company/v3/attendance",
-                query={"date_from": date_from, "date_to": date_to, "per_page": per_page, "cursor": cursor, "users": users, "locations": locations, "statuses": statuses, "sources": sources, "include": include},
+                query={"date_from": date_from, "date_to": date_to, "per_page": per_page, "cursor": cursor, "users": users, "locations": locations, "statuses": statuses, "sources": sources, "updated_since": updated_since, "include": include},
             ),
         )
 
@@ -1752,7 +1791,7 @@ class AsyncAttendance(_AsyncNamespace):
 class AsyncChecklists(_AsyncNamespace):
     """`clockster.checklists`."""
 
-    async def create(self, body: ChecklistsCreateBody) -> ChecklistsCreateResponse:
+    async def create(self, body: ChecklistsCreateBody, *, idempotency_key: str | None = None) -> ChecklistsCreateResponse:
         """Create checklists
 
         Up to 100 checklists in one call, each created once under your `external_id`, which is
@@ -1775,8 +1814,9 @@ class AsyncChecklists(_AsyncNamespace):
 
         **Create only, so `exists` means nothing was applied.** A key already on file answers
         `exists` with its id, whatever the row sent now says, so a resend after a timeout is
-        safe. A checklist nobody has touched yet is changed by deleting it and creating it again;
-        a missed one is rescheduled under a new `external_id`.
+        safe; with the first attempt's `Idempotency-Key` it answers `created` again, as that
+        attempt did. A checklist nobody has touched yet is changed by deleting it and creating it
+        again; a missed one is rescheduled under a new `external_id`.
 
         A new key's ids are checked against your company, and the flags left out stay off. The
         answer lists every row, in the order sent, as `created` or `exists`.
@@ -1787,6 +1827,7 @@ class AsyncChecklists(_AsyncNamespace):
                 "POST",
                 "/company/v3/checklists",
                 json=body,
+                idempotency_key=idempotency_key,
             ),
         )
 
@@ -2067,7 +2108,7 @@ class AsyncDocuments(_AsyncNamespace):
 class AsyncFiles(_AsyncNamespace):
     """`clockster.files`."""
 
-    async def upload(self, file: bytes | IO[bytes], *, filename: str = "upload", name: str | None = None) -> FilesUploadResponse:
+    async def upload(self, file: bytes | IO[bytes], *, filename: str = "upload", name: str | None = None, idempotency_key: str | None = None) -> FilesUploadResponse:
         """Upload a file
 
         One file, `multipart/form-data`, field name `file`. The only route on this surface that
@@ -2082,6 +2123,10 @@ class AsyncFiles(_AsyncNamespace):
 
         `url` is signed and short-lived: read it, do not store it. Read the document again to
         get a fresh one.
+
+        **Send an `Idempotency-Key`.** A retry after a timeout stores the file a second time
+        unless the header marks it as the same attempt. A replay answers the first result as it
+        was, so its `url` may have expired; the `id` stays valid.
         """
         return cast(
             FilesUploadResponse,
@@ -2090,6 +2135,7 @@ class AsyncFiles(_AsyncNamespace):
                 "/company/v3/files",
                 files={"file": (filename, file)},
                 data={"name": name},
+                idempotency_key=idempotency_key,
             ),
         )
 
@@ -2392,6 +2438,26 @@ class AsyncSchedules(_AsyncNamespace):
 class AsyncTasks(_AsyncNamespace):
     """`clockster.tasks`."""
 
+    async def delete(self, id: int) -> TasksDeleteResponse:
+        """Delete a task
+
+        Deletes a task and its steps, and sends `task.deleted` the way a deletion in the web
+        application does.
+
+        **A task a request or a checklist issue owns is refused** — 409, `task_flow_owned`. It is
+        settled where it came from.
+
+        A `404` on a repeated delete means it is gone. Polling with `updated_since` cannot see a
+        deletion; `task.deleted` can.
+        """
+        return cast(
+            TasksDeleteResponse,
+            await self._transport.request(
+                "DELETE",
+                f"/company/v3/tasks/{id}",
+            ),
+        )
+
     async def get(self, id: int, *, include: list[TasksInclude] | None = None) -> TasksGetResponse:
         """Read one task
 
@@ -2596,16 +2662,17 @@ class AsyncUserFilters(_AsyncNamespace):
 class AsyncUserRequests(_AsyncNamespace):
     """`clockster.user_requests`."""
 
-    async def get(self, id: int) -> UserRequestsGetResponse:
+    async def get(self, id: int, *, include: list[UserRequestsInclude] | None = None) -> UserRequestsGetResponse:
         """Read one request
 
-        Answers with `content`, unlike the listing: one row is one shape to make sense of, not a hundred.
+        Answers with `content`, unlike the listing: one row is one shape to make sense of, not a hundred. `include` takes the listing's values, and `content` adds nothing here.
         """
         return cast(
             UserRequestsGetResponse,
             await self._transport.request(
                 "GET",
                 f"/company/v3/user-requests/{id}",
+                query={"include": include},
             ),
         )
 
@@ -2619,9 +2686,10 @@ class AsyncUserRequests(_AsyncNamespace):
         clock-in correction: somebody forgot to punch, a manager approved the fix, and the
         attendance for those days changed after the fact. Only 48 per cent of those are approved
         within three days of the day they correct, and a third reach back more than a week — so
-        a caller that pulled a timesheet last week cannot assume it still holds. Attendance
-        carries no timestamps of its own, which makes this listing paged on `updated_since` the
-        only signal that anything has moved.
+        a caller that pulled a timesheet last week cannot assume it still holds. The marks an
+        approved correction adds are answered by `GET /company/v3/attendance` with
+        `updated_since`; a leave or a schedule change approved here adds none, so this listing
+        paged on `updated_since` is the signal that those moved.
 
         `period` is the field that makes that usable: the span of days a request concerns,
         wherever its kind happens to keep them. A clock-in correction keeps them inside the
@@ -2643,6 +2711,16 @@ class AsyncUserRequests(_AsyncNamespace):
 
         `content` is behind `include=content`: its shape depends on the kind, and one schema
         describes one shape everywhere else on this surface.
+
+        `include=approvers` adds who decides, in the order the request waits on them: each
+        person with their `status` — `pending`, `accepted`, `rejected`, or `skipped` for one who
+        could no longer decide — and `decided_at`, when the current decision was taken, null
+        until there is one. Saving a request again starts the round over, every turn back to
+        `pending`, or `skipped` for one who can no longer decide. A decision that does not
+        settle the request leaves its `updated_at` where it was, so `updated_since` brings the
+        approvers back once it is accepted or rejected, with every decision in place. A company
+        that accepts requests automatically shows every approver accepted at the moment of
+        filing, or of the signature its statement waited for.
 
         **Reading only.** Creating a request enters a workflow — approval routes resolve,
         approvers are notified, tasks are spawned — and approving one is a person's decision that

@@ -74,6 +74,9 @@ clockster = Clockster(
 )
 ```
 
+Nothing is retried unless you turn it on: pass a `client` whose transport retries, such as
+`httpx.Client(transport=httpx.HTTPTransport(retries=2))`, which retries a connection that failed.
+
 Requests carry `clockster-python/<version>`, after your `user_agent` where you give one
 (`acme-hr/1.4 clockster-python/<version>`), so our request log shows which integration made a call
 and through which client. The token is read per request, so rotating it does not require a
@@ -111,7 +114,7 @@ everything.
 | `schedules` | `create` `get` `delete` |
 | `attendance` | `list` `record` |
 | `timesheets` | `list` |
-| `tasks` | `list` `get` `upsert` |
+| `tasks` | `list` `get` `upsert` `delete` |
 | `documents` | `list` `get` `upsert` `delete` |
 | `files` | `upload` |
 | `payroll.payslips` | `list` |
@@ -175,6 +178,10 @@ for user in paginate(clockster.users.list):
     print(user["first_name"])
 ```
 
+A name an earlier release used for a type that has been renamed still imports, as a deprecated
+alias of the new one. Pylance strikes it through; Pyright reports it with `reportDeprecated`, and
+mypy with `--enable-error-code deprecated`.
+
 ## Sets of values
 
 Where a field takes one of a fixed set, the set is a named `Literal`:
@@ -196,9 +203,21 @@ A checker completes the value and refuses a typo, and nothing has to be unwrappe
 values *are* the type. `get_args(UsersRole)` answers them all where a check against a file or a
 dropdown wants them.
 
-Every set is on something you send, and none is in an answer. That is deliberate on the API's part:
-a `status` we start answering with next year reaches your code as the string it is, where a closed
-type would have refused it. So write against the set and read whatever arrives.
+Every set but one is on something you send, and none of those is in an answer. That is deliberate
+on the API's part: a `status` we start answering with next year reaches your code as the string it
+is, where a closed type would have refused it. So write against the set and read whatever arrives.
+
+The one is webhook events, which the API adds in minor releases. A field carrying an event name,
+sent or answered, is `WebhooksEvent | str`: the known names complete, and one added later reads,
+type-checks and goes back unchanged.
+
+```python
+clockster.webhooks.create({
+    "url": "https://example.com/clockster",
+    "events": ["task.completed", "user.created"],  # completed against WebhooksEvent
+    "active": True,
+})
+```
 
 ## Async
 
@@ -246,10 +265,36 @@ async def receive(request: Request) -> Response:
 
 Deliveries older than five minutes are refused as replays; `tolerance_seconds` changes that.
 
-## Versioning
+`event["event"]` names the event, one of `WebhooksEvent` or one added since. Keep a default branch
+for an event this version does not know yet:
 
-Semver, independent of the API version. This package targets Company API v3; a new API version is a
-major release here, not a second package.
+```python
+match event["event"]:
+    case "task.completed":
+        close_ticket(event["data"])
+    case _:
+        pass
+```
+
+## Compatibility
+
+From 1.0.0 this package follows semantic versioning.
+
+- Within 1.x nothing you call or name is removed, and no type narrows. A type renamed in a later 1.x
+  keeps its old name as a deprecated alias until 2.0.
+- New operations, fields, parameters, enum values and webhook events arrive in minor releases. Code
+  that switches on an enum value or an event name keeps a default branch: the API adds values
+  without a new major.
+- Raising the minimum Python version (now 3.10) ships in a minor release and is announced in the
+  changelog.
+- Requests are not retried unless you turn retries on.
+- A webhook's `data` stays the object the API sends. Typed data, when it comes, arrives beside it
+  without a break.
+- The API itself changes on the server: those changes reach you whether or not you update, and each
+  release's «Changed in the API» lists them.
+
+This package targets Company API v3; a new API version is a major release here, not a second
+package.
 
 ## Examples
 
@@ -270,6 +315,9 @@ make check       # ruff, mypy and the tests
 
 CI checks that the committed client is what the committed specification produces, and that every
 operation is reachable on it. Drift against the deployed API is checked nightly.
+
+A type whose name changes keeps its old one: add the pair to `RENAMED` in `scripts/generate.py`,
+which writes the old name as a deprecated alias of the new.
 
 ## Licence
 
