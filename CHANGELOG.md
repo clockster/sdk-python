@@ -1,5 +1,95 @@
 # Changelog
 
+## 1.0.0
+
+The first stable release: from here the package follows semantic versioning, and every name 0.10
+exported still imports.
+
+### Changed in this package
+
+- 1.0.0. The package follows semantic versioning from here; the README's «Compatibility» says what
+  that promises, above all that within 1.x nothing you call or name is removed and no type narrows.
+  On PyPI it is classified `Development Status :: 5 - Production/Stable`.
+- Shapes the API used to describe in place now have names of their own, and the types are named
+  after them. The old names still import, as deprecated aliases of the new ones until 2.0: Pylance
+  strikes them through, Pyright reports them with `reportDeprecated`, and mypy with
+  `--enable-error-code deprecated`. An alias is the new type, so where a field of it became
+  nullable (below), the old name reads that way too.
+
+  | Now | Was |
+  |---|---|
+  | `AttendanceOutcome` | `AttendanceRecordRow` |
+  | `AttendanceRecord` | `AttendanceListRow` |
+  | `Company` | `MeData` |
+  | `DismissalReason` | `EmployeeDismissal` |
+  | `EmployeeRef` | `PayrollPayslipsListRowUser`, `ScheduleUser`, `SingleAdjustmentUser` |
+  | `Payslip` | `PayrollPayslipsListRow` |
+  | `PayslipPeriod` | `PayrollPayslipsListRowPeriod` |
+  | `PayslipSalary` | `PayrollPayslipsListRowSalary` |
+  | `TimesheetActual` | `TimesheetsListRowActual` |
+  | `TimesheetActualShift` | `TimesheetsListRowActualShift` |
+  | `TimesheetDay` | `TimesheetsListRow` |
+  | `TimesheetPageMeta` | `TimesheetsListMeta` |
+  | `TimesheetPlan` | `TimesheetsListRowPlanned` |
+  | `TimesheetPlanShift` | `TimesheetsListRowPlannedShift` |
+  | `TimesheetVariance` | `TimesheetsListRowVariance` |
+  | `UploadedFile` | `FilesUploadData` |
+  | `WebhookAuth` | `WebhookEndpointAuth` |
+  | `dict[str, Any]` | `UserRequestContent`, `UserRequestContentClockin`, `WebhookDeliveryPayload` |
+
+  The last three are objects with any keys now. Their old names are plain aliases of
+  `dict[str, Any]`, which a type checker cannot report as deprecated: only a class carries the mark.
+- New types: `UserRequestApprover`, the `approvers` of a `UserRequest`, and `TasksDeleteResponse`.
+- These fields are `X | None` now, and a checker asks you to handle `None` before using one as an
+  `X`:
+  - `Employee`: `last_name`, `email`, `gender`, `national_id`, `employment`, `timezone`,
+    `date_birth`, `date_hire`; `EmployeeMeta`: `birth_place`, `marital_status`; `last_name` on
+    `EmployeeShort`, `EmployeeIdentity` and `ChecklistManager`.
+  - `Document`: `user_id`, `author_id`, `name`, `updated_at`; `LaborContract`: `established_post`.
+  - `Task`: `due_date`, `time_start`, `time_end`, `timezone`; `TaskItem`: `order`.
+  - `ScheduleShift`: `start`, `end`.
+  - `Payslip`: `author_id`, `take_home`, `ctc`, `updated_at`; `PayslipPeriod`: `month`.
+  - `TimesheetPlan`: `timezone`, `start`, `end`; `TimesheetPlanShift` and `TimesheetActualShift`:
+    their times.
+  - `created_at` and `updated_at` on `Location`, `Department` and `Position`.
+  - `AttendanceRecord`: `user` is `NotRequired[EmployeeShort | None]`, and the new `created_at` is
+    `str | None`.
+- `UserRequest.id` is `int`, where it was `str`. `UserRequest.content` and `WebhookDelivery.payload`
+  are `dict[str, Any]`.
+- `clockster.tasks.delete(id)` deletes a task. `attendance.list()` takes `updated_since`,
+  `checklists.create()` and `files.upload()` take `idempotency_key`, and `user_requests.get()` takes
+  `include`, which on both user request calls may name `approvers`.
+- Webhook event names are an open set. A field carrying an event name is `WebhooksEvent | str`: an
+  endpoint's `events`, a delivery's `event`, `webhooks.events.list()`, the `events` filter of
+  `webhooks.deliveries.list()` and `events` on `webhooks.create()` and `webhooks.update()`. A checker
+  completes the known names from `WebhooksEvent`, and `get_args(WebhooksEvent)` still answers them.
+  Plain strings still type-check, and so does an event this version does not know, read from one
+  endpoint and written back. A variable annotated `list[WebhooksEvent]` passed as `events` needs
+  `list[WebhooksEvent | str]`, as a list's item type has to match exactly.
+- Requests are still not retried. To turn retries on, pass a `client` whose transport retries.
+
+### Changed in the API
+
+Reaches you whether or not you update this package.
+
+- `updated_since` keeps its offset on every listing: `2026-12-01T10:00:00+05:00` now matches from 05:00 UTC,
+  where the offset used to be dropped. Users, locations, departments, positions and user filters now include the
+  rows changed in the very second you send, as the other listings already did.
+- `GET /attendance` takes `updated_since` and answers each mark's `created_at`, which is null for marks made
+  before 13 December 2026. Polling does not see a deleted manual mark.
+- `DELETE /tasks/{id}` deletes a task and sends `task.deleted`. A task that a request or a checklist issue owns
+  answers 409 `task_flow_owned`. A key with `tasks:write` may delete tasks.
+- `POST /checklists` and `POST /files` take an `Idempotency-Key`. Sending the same key with other fields, or with
+  another file, answers 409 `idempotency_key_reused`, as on the other writes that take the header.
+- `GET /user-requests` and `GET /user-requests/{id}` take `include=approvers`: who decides on the request, in
+  order, with each decision's `status` and `decided_at`.
+- Fields the API can answer as null are typed as nullable: the optional fields of an employee and their meta, a
+  document's person, author and name, a task's dates and times, a payslip's totals, a timesheet's times, and the
+  timestamps of locations, departments and positions. `UserRequest.id` is an integer. `UserRequest.content` and
+  `WebhookDelivery.payload` are objects with any keys.
+- `Employee.location` is null, not an object of nulls, for someone with no location, and an attendance row's
+  `user` is null for a dismissed employee.
+
 ## 0.10.1
 
 No type or method changes: the documentation this package carries says what the API now does.

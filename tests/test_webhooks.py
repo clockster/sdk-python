@@ -158,3 +158,17 @@ def test_answers_a_trial_delivery_which_stands_for_no_recorded_event() -> None:
     body = json.dumps({"id": None, "event": "task.completed", "occurred_at": when, "data": {}})
 
     assert verify_webhook(**delivery(body=body, timestamp=when))["id"] is None
+
+
+def test_answers_an_event_this_release_does_not_know_as_it_arrived() -> None:
+    when = datetime.now(timezone.utc).isoformat()
+    body = json.dumps({"id": 9, "event": "invoice.paid", "occurred_at": when, "data": {}})
+    event = verify_webhook(**delivery(body=body, timestamp=when))
+
+    match event["event"]:
+        case "task.completed":
+            handled = "completed"
+        case _:
+            handled = "skipped"
+
+    assert (event["event"], handled) == ("invoice.paid", "skipped")
