@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0
+
+### Changed in this package
+
+- New: `DocumentsType` value 'asset_transfer_act'
+
+### Changed in the API
+
+Reaches you whether or not you update this package.
+
+- `GET /documents`: for the `query` request parameter `types`, the maxItems was increased from `49` to `50`
+- `GET /documents`: added the enum value `asset_transfer_act` to the property `items/` of the `query` request parameter `types`
+- `POST /documents/upsert`: added the new `asset_transfer_act` enum value to the request property `documents/items/type`
+
 ## 1.0.0
 
 The first stable release: from here the package follows semantic versioning, and every name 0.10
