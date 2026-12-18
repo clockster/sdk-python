@@ -50,6 +50,11 @@ enable_error_code = ["deprecated"]
 files = ["src", "tests", "scripts", "examples"]
 mypy_path = "examples"
 
+# griffe (scripts/check_added.py) needs Python 3.11: the check on 3.10 reads it untyped.
+[[tool.mypy.overrides]]
+module = ["griffe", "griffe.*"]
+ignore_missing_imports = true
+
 [tool.ruff]
 line-length = 100
 src = ["src", "tests", "scripts", "examples"]
