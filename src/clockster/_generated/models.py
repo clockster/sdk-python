@@ -90,6 +90,7 @@ __all__ = [
     "FilesUploadResponse",
     "FreeSchedule",
     "LaborContract",
+    "LeaveRequestInput",
     "LeaveSchedule",
     "Location",
     "LocationsDeleteResponse",
@@ -186,9 +187,17 @@ __all__ = [
     "UserRequestContent",
     "UserRequestContentClockin",
     "UserRequestPeriod",
+    "UserRequestsApproveBody",
+    "UserRequestsApproveResponse",
+    "UserRequestsCancelBody",
+    "UserRequestsCancelResponse",
+    "UserRequestsCreateResponse",
     "UserRequestsGetResponse",
     "UserRequestsInclude",
+    "UserRequestsLeaveType",
     "UserRequestsListResponse",
+    "UserRequestsRejectBody",
+    "UserRequestsRejectResponse",
     "UserRequestsStatus",
     "UserRequestsType",
     "UsersDismissBody",
@@ -284,6 +293,8 @@ UserFiltersInclude = Literal["managers"]
 
 UserRequestsInclude = Literal["content", "user", "author", "approvers"]
 
+UserRequestsLeaveType = Literal["annual", "unpaid", "sick", "unpaid_sick", "maternity", "paternity", "special", "partial_day", "day_off", "compensatory", "personal", "emergency"]
+
 UserRequestsStatus = Literal["pending", "accepted", "rejected", "cancelled", "approval", "execution", "signing"]
 
 UserRequestsType = Literal["leave", "work", "general", "finance"]
@@ -302,7 +313,7 @@ UsersStatus = Literal["active", "dismissed", "all"]
 
 WebhooksDeliveriesInclude = Literal["payload"]
 
-WebhooksEvent = Literal["user.created", "user.updated", "user.deleted", "user.restored", "user.purged", "location.created", "location.updated", "location.deleted", "department.created", "department.updated", "department.deleted", "position.created", "position.updated", "position.deleted", "task.created", "task.completed", "task.approved", "task.rejected", "task.reopened", "task.deleted", "checklist.created", "checklist.completed", "checklist.approved", "checklist.rejected", "checklist.deleted", "document.signed", "document.rejected", "document.revoked", "document.annulled", "payslip.approved", "payslip.deleted"]
+WebhooksEvent = Literal["user.created", "user.updated", "user.deleted", "user.restored", "user.purged", "location.created", "location.updated", "location.deleted", "department.created", "department.updated", "department.deleted", "position.created", "position.updated", "position.deleted", "task.created", "task.completed", "task.approved", "task.rejected", "task.reopened", "task.deleted", "checklist.created", "checklist.completed", "checklist.approved", "checklist.rejected", "checklist.deleted", "document.signed", "document.rejected", "document.revoked", "document.annulled", "payslip.approved", "payslip.deleted", "user_request.created", "user_request.approved", "user_request.rejected", "user_request.cancelled"]
 
 class WorkSchedule(TypedDict):
     # Which kind of day this is, and with it what else the item requires.
@@ -384,6 +395,32 @@ class LeaveSchedule(TypedDict):
     position_id: NotRequired[int | None]
     # What kind of leave the day is.
     leave_type: SchedulesLeaveType
+
+class LeaveRequestInput(TypedDict):
+    # The kind of request, and with it what else the body requires. Only `leave` is filed so far;
+    # another kind answers `422`.
+    type: UserRequestsType
+    # The employee the leave is for, by id.
+    user_id: int
+    # The employee's reason, posted in the request's discussion as theirs.
+    comment: NotRequired[str | None]
+    # Who decides, in order, for an employee whose approval route names no approver but them, or who
+    # has none. Ignored when the route names one.
+    approver_ids: NotRequired[list[int] | None]
+    # Files uploaded with `POST /company/v3/files` to attach, such as a sick note.
+    file_ids: NotRequired[list[int] | None]
+    # What kind of leave it is. `partial_day` takes hours off one worked day.
+    leave_type: UserRequestsLeaveType
+    # The days, up to two years apart and in any order. A `partial_day` takes exactly one.
+    dates: list[str]
+    # When the hours off begin, as a clock time `HH:MM:SS` read in `timezone`. For a `partial_day`
+    # only.
+    start: NotRequired[str | None]
+    # When the hours off end, as a clock time `HH:MM:SS` read in `timezone`. For a `partial_day`
+    # only.
+    end: NotRequired[str | None]
+    # The fixed offset `start` and `end` are read in, such as `+05:00`. For a `partial_day` only.
+    timezone: NotRequired[str | None]
 
 class Refusal(TypedDict):
     error: RefusalError
@@ -846,6 +883,7 @@ class UserRequest(TypedDict):
     type: str
     subtype: str | None
     status: str
+    awaiting_signature: bool
     user_id: int | None
     author_id: int | None
     period: UserRequestPeriod
@@ -1405,8 +1443,36 @@ class UserRequestsListResponse(TypedDict):
     links: PageLinks
     meta: PageMeta
 
+class UserRequestsCreateResponse(TypedDict):
+    data: UserRequest
+
 class UserRequestsGetResponse(TypedDict):
     data: UserRequest
+
+class UserRequestsApproveResponse(TypedDict):
+    data: UserRequest
+
+class UserRequestsApproveBody(TypedDict):
+    # The approver the request waits on, by id. The key decides as them.
+    approver_id: int
+    # Their words with the decision, posted in the request's discussion as theirs.
+    comment: NotRequired[str | None]
+
+class UserRequestsCancelResponse(TypedDict):
+    data: UserRequest
+
+class UserRequestsCancelBody(TypedDict):
+    # Why, posted in the request's discussion as the employee's.
+    comment: NotRequired[str | None]
+
+class UserRequestsRejectResponse(TypedDict):
+    data: UserRequest
+
+class UserRequestsRejectBody(TypedDict):
+    # The approver the request waits on, by id. The key decides as them.
+    approver_id: int
+    # Their reason, posted in the request's discussion as theirs.
+    comment: NotRequired[str | None]
 
 class UsersListResponse(TypedDict):
     data: list[Employee]
