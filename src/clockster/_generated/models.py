@@ -341,6 +341,12 @@ class WorkSchedule(TypedDict):
     grace_start: NotRequired[int | None]
     # How early a departure still counts as a full day, in seconds.
     grace_end: NotRequired[int | None]
+    # How long before the start a punch still belongs to the day, in seconds, whole hours only. Left
+    # out or null, the company setting applies.
+    boundary_start: NotRequired[int | None]
+    # How long after the end a punch still belongs to the day, in seconds, whole hours only. Left
+    # out or null, the company setting applies.
+    boundary_end: NotRequired[int | None]
     # Split the day into shifts instead of one span. Each carries its own clock times and may sit
     # somewhere other than the day does.
     shifts: NotRequired[list[WorkScheduleShift] | None]
@@ -379,6 +385,9 @@ class FreeSchedule(TypedDict):
     end: str
     # How long the person is expected to work that day, in seconds.
     time_planned: NotRequired[int | None]
+    # How long after the end a punch still belongs to the day, in seconds, whole hours only. Left
+    # out or null, the company setting applies.
+    boundary_end: NotRequired[int | None]
 
 class LeaveSchedule(TypedDict):
     # Which kind of day this is, and with it what else the item requires.
@@ -807,6 +816,8 @@ class Schedule(TypedDict):
     break_time: int
     grace_start: int
     grace_end: int
+    boundary_start: int
+    boundary_end: int
     location_id: int | None
     department_id: int | None
     position_id: int | None
